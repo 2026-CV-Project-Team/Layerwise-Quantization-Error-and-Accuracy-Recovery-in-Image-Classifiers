@@ -1,0 +1,5 @@
+seed,percentile,alternative,augreg_round_minus_alternative_pp,deit3_round_minus_alternative_pp,interaction_pp,ci_low_pp,ci_high_pp
+0,99.8,floor,30.85,68.9,-38.05,-40.7,-35.25
+0,99.8,trunc_zero,41.4,40.95,0.45,-2.65,3.5
+1,99.8,floor,34.2,72.15,-37.95,-40.7,-35.3
+1,99.8,trunc_zero,38.65,34.65,4.0,0.9,7.1
