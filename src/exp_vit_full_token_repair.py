@@ -73,8 +73,8 @@ def run(args):
     started = time.perf_counter()
     policy = json.loads(args.policy_range_json.read_text(encoding="utf-8"))
     if (policy["model"] != args.model or policy["bit"] != args.bit
-            or policy["calib_seed"] != args.calib_seed or policy["percentile"] != 99.8):
-        raise ValueError("Policy range file must match model, bit, seed and patch percentile 99.8")
+            or policy["calib_seed"] != args.calib_seed or policy["percentile"] not in (99.8, 99.99)):
+        raise ValueError("Policy range file must match model, bit, seed and supported patch percentile")
     imagenet_data_mod.CACHE = args.image_cache_dir.resolve()
     set_calib_seed(args.calib_seed)
     device = pick_device()
@@ -267,7 +267,7 @@ def run(args):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--model", choices=MODELS, required=True)
-    parser.add_argument("--bit", type=int, default=6, choices=(6,))
+    parser.add_argument("--bit", type=int, default=6, choices=(5, 6))
     parser.add_argument("--rounding", choices=("round", "floor", "trunc_zero"), required=True)
     parser.add_argument("--calib-seed", type=int, required=True)
     parser.add_argument("--offset", type=int, default=9000)
