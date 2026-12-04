@@ -11,6 +11,7 @@ import torch
 import torch.nn.functional as F
 
 from .exp_deit_token_allocation import token_group_params
+from . import imagenet_data as imagenet_data_mod
 from .exp_imagenet import ROOT, pick_device
 from .imagenet_data import load_split, set_calib_seed, to_input
 from .imagenet_models import deit_units, load_model
@@ -354,6 +355,21 @@ def run(args):
                     q.a_table[args.bit][idx] = token_group_params(
                         cls_params, q.a_table[args.bit][idx], model.patch_embed.num_patches
                     )
+        if args.policy_range_json is not None:
+            policy = json.loads(args.policy_range_json.read_text(encoding="utf-8"))
+            if (policy["model"] != args.model or policy["bit"] != args.bit
+                    or policy["calib_seed"] != args.calib_seed):
+                raise ValueError("Policy range model, bit, and calibration seed must match this run")
+            for name in args.sources:
+                if name == "patch_embed":
+                    continue
+                cls_bounds = torch.tensor(policy["group_ranges_cls_patch"][name][0], device=device)
+                patch_bounds = torch.tensor(policy["patch_percentile_ranges"][name], device=device)
+                cls_params = act_qparams(*cls_bounds, args.bit)
+                patch_params = act_qparams(*patch_bounds, args.bit)
+                q.a_table[args.bit][ids[name]] = token_group_params(
+                    cls_params, patch_params, model.patch_embed.num_patches
+                )
         calibration_ranges = {name: q.ranges[ids[name]].float().cpu().tolist() for name in args.sources}
         patch_calibration_ranges = None if percentile is None else {
             name: percentile[ids[name]].float().cpu().tolist() for name in args.sources
@@ -535,6 +551,7 @@ def run(args):
             "model": args.model, "bit": args.bit, "rounding": args.rounding, "source_quantization": args.source_quant, "calib_seed": args.calib_seed, "calib_images": len(calib),
             "activation_percentile": args.act_percentile, "patch_percentile_only": args.patch_percentile_only,
             "cls_minmax_only": args.cls_minmax_only,
+            "policy_range_json": None if args.policy_range_json is None else str(args.policy_range_json),
             "source_activation_ranges": calibration_ranges, "source_patch_activation_ranges": patch_calibration_ranges,
             "calibration_token_minmax": token_minmax,
             "split": args.split, "images": args.n, "image_offset": args.offset, "sources": args.sources, "matched_norm": args.matched_norm,
@@ -565,6 +582,10 @@ def main():
     parser.add_argument("--patch-percentile-only", action="store_true")
     parser.add_argument("--cls-minmax-only", action="store_true",
                         help="Use an independent CLS activation range at the same bit width")
+    parser.add_argument("--image-cache-dir", type=Path,
+                        help="Use an existing preprocessed ImageNet cache outside this checkout")
+    parser.add_argument("--policy-range-json", type=Path,
+                        help="Use CLS min-max and patch percentile bounds from a full-model policy run")
     parser.add_argument("--sources", nargs="+", choices=("patch_embed", *(f"block{i}" for i in range(12))), default=SOURCES)
     parser.add_argument("--matched-norm", type=float)
     parser.add_argument("--logit-components", action="store_true",
@@ -588,6 +609,9 @@ def main():
         parser.error("--patch-percentile-only requires --act-percentile")
     if args.cls_minmax_only and (args.act_percentile is not None or args.source_quant == "w"):
         parser.error("Independent CLS min-max requires activation quantization and min-max calibration")
+    if args.policy_range_json is not None and (args.source_quant == "w" or args.act_percentile is not None
+                                                or args.patch_percentile_only or args.cls_minmax_only):
+        parser.error("Policy ranges require activation quantization without another range override")
     if args.kv_match_energy and not args.kv_head_study and (
         args.kv_groups or not args.kv_blocks or "all" in args.kv_selection
     ):
@@ -598,6 +622,8 @@ def main():
                                or tuple(args.kv_modes) != ("kv",) or tuple(args.kv_selection) != ("all",)):
         parser.error("per-head restoration requires single-block, all-patch K/V interventions")
     args.out.mkdir(parents=True, exist_ok=True)
+    if args.image_cache_dir is not None:
+        imagenet_data_mod.CACHE = args.image_cache_dir.resolve()
     default_weight, default_activation = units_mod.fake_quant_weight, units_mod.fake_quant_act
     units_mod.fake_quant_weight, units_mod.fake_quant_act = quant_fns(args.rounding)
     try:

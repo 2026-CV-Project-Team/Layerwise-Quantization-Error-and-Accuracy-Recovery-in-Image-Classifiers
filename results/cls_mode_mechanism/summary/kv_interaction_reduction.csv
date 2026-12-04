@@ -1,0 +1,11 @@
+seed,condition,interaction_reduction_pp,ci_low_pp,ci_high_pp
+0,block11_cls_restored,40.6,36.3,44.90250000000001
+0,block11_patch_kv_restored,34.0,29.299999999999997,38.9
+0,block11_patch_restored,0.0,0.0,0.0
+0,fp32,40.8,36.6,45.0
+0,late_patch_kv_restored,34.9,29.3975,40.300000000000004
+1,block11_cls_restored,41.0,36.7,45.302500000000016
+1,block11_patch_kv_restored,36.9,31.900000000000002,41.8
+1,block11_patch_restored,0.0,0.0,0.0
+1,fp32,41.199999999999996,36.9,45.5
+1,late_patch_kv_restored,37.5,32.0,42.699999999999996
