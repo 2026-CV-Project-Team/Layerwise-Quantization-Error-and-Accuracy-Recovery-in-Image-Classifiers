@@ -1,0 +1,7 @@
+seed,condition,reference,gain_pp,ci_low_pp,ci_high_pp
+0,cls_only_a5,fp32,-3.17,-3.71,-2.59
+0,patch_only_a5,fp32,-1.39,-1.8499999999999999,-0.9199999999999999
+0,patch_only_a5,cls_only_a5,1.78,1.1900000000000002,2.39
+1,cls_only_a5,fp32,-2.87,-3.45,-2.34
+1,patch_only_a5,fp32,-1.38,-1.82,-0.8897500000000003
+1,patch_only_a5,cls_only_a5,1.49,0.9199999999999999,2.08025
