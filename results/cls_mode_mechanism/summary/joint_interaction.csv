@@ -1,0 +1,13 @@
+model,seed,mode,joint_interaction_pp,ci_low_pp,ci_high_pp
+vit_tiny,0,round,56.699999999999996,53.6,59.699999999999996
+vit_tiny,0,floor,21.099999999999998,18.099999999999998,24.099999999999998
+vit_tiny,0,trunc_zero,17.7,15.299999999999999,20.0
+vit_tiny,1,round,61.4,58.099999999999994,64.4
+vit_tiny,1,floor,20.9,17.8975,24.099999999999998
+vit_tiny,1,trunc_zero,24.0,21.3,26.700000000000003
+deit3_small,0,round,1.0,-3.3000000000000003,5.4
+deit3_small,0,floor,0.0,-1.0,1.0
+deit3_small,0,trunc_zero,30.9,28.1,33.800000000000004
+deit3_small,1,round,2.1,-2.3,6.2
+deit3_small,1,floor,1.0999999999999999,-0.1,2.3
+deit3_small,1,trunc_zero,38.0,35.0,41.0
