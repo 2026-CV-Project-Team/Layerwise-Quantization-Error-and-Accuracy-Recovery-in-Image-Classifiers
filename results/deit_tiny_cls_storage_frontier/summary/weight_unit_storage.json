@@ -1,0 +1,37 @@
+{
+  "fp32_model_parameter_bytes": 22869664,
+  "w5_model_parameter_bytes": 3895808,
+  "per_unit_w5_bytes": {
+    "patch_embed": 92928,
+    "block0": 283392,
+    "block1": 283392,
+    "block2": 283392,
+    "block3": 283392,
+    "block4": 283392,
+    "block5": 283392,
+    "block6": 283392,
+    "block7": 283392,
+    "block8": 283392,
+    "block9": 283392,
+    "block10": 283392,
+    "block11": 283392,
+    "head": 124000
+  },
+  "per_unit_fp32_bytes": {
+    "patch_embed": 589824,
+    "block0": 1769472,
+    "block1": 1769472,
+    "block2": 1769472,
+    "block3": 1769472,
+    "block4": 1769472,
+    "block5": 1769472,
+    "block6": 1769472,
+    "block7": 1769472,
+    "block8": 1769472,
+    "block9": 1769472,
+    "block10": 1769472,
+    "block11": 1769472,
+    "head": 768000
+  },
+  "fp32_materialized_activation_bytes_per_image": 1966080
+}
