@@ -149,14 +149,16 @@ def run(chain: Chain, args, tag: str, summary) -> None:
     print(path[["step", "promoted", "bits", "bytes", "acc_rank"]].round(2).to_string(index=False))
 
 
-def test_stage(chain: Chain, tag: str, summary, rest: float, select_tag: str | None = None) -> None:
+def test_stage(chain: Chain, tag: str, summary, rest: float, select_tag: str | None = None, calib_seed: int = 0) -> None:
     """rank에서 정한 후보만 test로 평가하고 표를 만든다.
 
     select_tag를 주면 후보는 그 설정의 rank 표에서 고르고, 평가만 지금 chain(다른 보정 seed)으로 한다.
     보정 이미지를 바꿨을 때 같은 조합의 test 값이 얼마나 달라지는지 보려는 용도다.
     이때 표의 acc_rank는 후보를 고를 때 쓴 값(select_tag 쪽)이고 acc_test만 지금 seed의 값이다.
+    헷갈리지 않게 표에는 후보를 고른 seed를 select_seed, test를 잰 seed를 calib_seed로 따로 적는다.
     """
     select_tag = select_tag or tag
+    repeat = select_tag != tag  # 다른 seed에서 고른 후보를 다시 재는 경우
     table = pd.read_csv(summary / f"{select_tag}_mixed_4_8.csv")
     path = pd.read_csv(summary / f"{select_tag}_greedy_rank.csv", keep_default_na=False)
     n, names = chain.n, [u.name for u in chain.units]
@@ -183,6 +185,9 @@ def test_stage(chain: Chain, tag: str, summary, rest: float, select_tag: str | N
 
     def finish(df: pd.DataFrame) -> pd.DataFrame:
         df = df.copy()
+        if repeat:
+            df = df.rename(columns={"calib_seed": "select_seed"})
+            df["calib_seed"] = calib_seed
         df["acc_test"] = df.combo.map(test_acc)
         df["drop_test"] = fp32_test - df.acc_test
         df["mb"] = df.bytes / 1e6
@@ -215,7 +220,8 @@ def test_stage(chain: Chain, tag: str, summary, rest: float, select_tag: str | N
     print(front[["combo", "bits", "n8", "mb", "acc_rank", "acc_test"]].round(2).to_string(index=False))
     print("\n[탐욕 경로]")
     print(path[["step", "promoted", "bits", "mb", "acc_rank", "acc_test"]].round(2).to_string(index=False))
-    if len(table) == 2 ** n:
+    # 주효과는 rank 표로만 계산하니까, 후보를 다른 seed에서 가져온 경우에는 같은 표가 또 나올 뿐이라 건너뛴다
+    if len(table) == 2 ** n and not repeat:
         effect = unit_effect(table, names, front)
         effect.to_csv(summary / f"{tag}_unit_effect.csv", index=False)
         print("\n[단위별 주효과 (8비트일 때 평균 − 4비트일 때 평균, rank)]")
@@ -248,7 +254,7 @@ def main() -> None:
         select_tag = None
         if args.select_seed is not None and args.select_seed != args.calib_seed:
             select_tag = f"{MODEL}_{args.variant}_{args.mode}" + (f"_s{args.select_seed}" if args.select_seed else "")
-        test_stage(chain, tag, summary, args.rest, select_tag)
+        test_stage(chain, tag, summary, args.rest, select_tag, args.calib_seed)
     else:
         run(chain, args, tag, summary)
     chain.q.remove()
