@@ -47,7 +47,7 @@ def fig_deit_pareto(summary: Path, out: Path) -> None:
     for ax, (tag, title) in zip(axes[0], have):
         table = pd.read_csv(summary / f"{tag}_mixed_4_8.csv")
         ax.scatter(table.bytes / 1e6, table.acc_rank, s=4, color=GRID, edgecolor=MUTED, linewidth=0.15,
-                   label=f"{len(table):,} assignments of 4 or 8 bits", zorder=1)
+                   label="one assignment of 4 or 8 bits per unit", zorder=1)
         step_front(ax, pareto(table), BLUE, "Pareto set")
         same_path = summary / f"{tag}_same_storage.csv"
         if same_path.exists():
@@ -56,9 +56,12 @@ def fig_deit_pareto(summary: Path, out: Path) -> None:
             ax.scatter(uniform.bytes / 1e6, uniform.acc_rank, s=32, marker="D", color=ORANGE, edgecolor="white",
                        linewidth=0.7, label="same bit width in every unit", zorder=5)
             for row in uniform.itertuples():
-                ax.annotate(row.label, (row.bytes / 1e6, row.acc_rank), xytext=(5, -9), textcoords="offset points",
-                            color=INK, fontsize=7.5)
-        ax.set_title(title, loc="left")
+                # 이름은 표식의 왼쪽 위에 적는다(오른쪽 아래는 Pareto 선과 겹친다). 맨 왼쪽 W4A4만 오른쪽 위
+                first = row.bytes == uniform.bytes.min()
+                ax.annotate(row.label, (row.bytes / 1e6, row.acc_rank), xytext=(6, 5) if first else (-5, 5),
+                            ha="left" if first else "right", textcoords="offset points", color=INK, fontsize=7.5)
+        # 설정마다 평가한 조합 수가 다르다(전수 16,384개 또는 축소 범위). 칸 제목에 같이 적는다
+        ax.set_title(f"{title}\n{len(table):,} assignments evaluated", loc="left", fontsize=8.5)
         ax.set_xlabel("Estimated model size (MB)")
     axes[0][0].set_ylabel("Top-1 accuracy on the rank split (%)")
     axes[0][0].set_ylim(0, 78)
