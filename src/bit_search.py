@@ -202,7 +202,8 @@ class Chain:
         done, sums = 0, np.zeros((3, len(order)))
         if state_path is not None and state_path.exists():
             saved = np.load(state_path)
-            if saved["sums"].shape == sums.shape and int(saved["n"]) == len(x):  # 조합 목록이 바뀌었으면 처음부터
+            # 조합 목록이나 장수가 바뀌었으면 처음부터 (개수만 같고 내용이 다른 경우도 걸러내려고 목록 자체를 비교)
+            if int(saved["n"]) == len(x) and np.array_equal(saved["configs"], np.array(order)):
                 done, sums = int(saved["done"]), saved["sums"]
                 print(f"{tag} 이어서 실행: {done}/{len(x)}장까지 끝남", flush=True)
         t0 = time.time()
@@ -215,7 +216,7 @@ class Chain:
             done = min(start + batch_size, len(x))
             if state_path is not None:
                 state_path.parent.mkdir(parents=True, exist_ok=True)
-                np.savez(state_path, done=done, sums=sums, n=len(x))
+                np.savez(state_path, done=done, sums=sums, n=len(x), configs=np.array(order))
             print(f"{tag} {done}/{len(x)}장  조합 {len(order)}개  {time.time() - t0:.0f}s  "
                   f"정확도 범위 {sums[0].min() / done * 100:.2f}~{sums[0].max() / done * 100:.2f}%", flush=True)
             if rest:
