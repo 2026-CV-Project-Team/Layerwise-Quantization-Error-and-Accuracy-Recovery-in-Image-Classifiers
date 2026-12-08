@@ -5,7 +5,12 @@ results/**
 !results/**/
 !results/**/summary/
 !results/**/summary/**
+# 그림은 PNG만 올림 (PDF는 src/figures.py로 다시 만들 수 있음)
+!results/**/figures/
+!results/**/figures/*.png
 .venv/
 __pycache__/
 *.pyc
 .DS_Store
+# ImageNet 원본과 전처리 배열은 용량이 커서 올리지 않음 (분할 목록 data/splits/만 올림)
+data/imagenet/
