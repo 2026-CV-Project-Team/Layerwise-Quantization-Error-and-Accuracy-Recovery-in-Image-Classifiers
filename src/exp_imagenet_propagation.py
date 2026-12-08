@@ -101,13 +101,17 @@ class Runner:
         self.evals: list[dict] = []
         self.matrix: list[dict] = []
 
+    def prep(self, batch: torch.Tensor) -> torch.Tensor:
+        """uint8 배치 -> 모델 입력. 다른 데이터(과업 비교 실험)는 이 함수만 바꿔서 같은 측정을 쓴다."""
+        return to_input(batch, self.device)
+
     def calib_batches(self):
-        return (to_input(self.calib_x[i : i + 256], self.device) for i in range(0, len(self.calib_x), 256))
+        return (self.prep(self.calib_x[i : i + 256]) for i in range(0, len(self.calib_x), 256))
 
     @torch.no_grad()
     def logits(self, w: list, a: list) -> torch.Tensor:
         self.q.apply(w, a)
-        out = [self.model(to_input(self.x[i : i + 250], self.device)).float().cpu() for i in range(0, len(self.x), 250)]
+        out = [self.model(self.prep(self.x[i : i + 250])).float().cpu() for i in range(0, len(self.x), 250)]
         return torch.cat(out)
 
     def record(self, kind: str, w: list, a: list, out: torch.Tensor, **extra) -> dict:
@@ -144,7 +148,7 @@ class Runner:
             return float(((r - o).pow(2).sum(1) / r.pow(2).sum(1).clamp(min=1e-12)).sum())
 
         for i in range(0, len(self.x), 100):
-            batch = to_input(self.x[i : i + 100], self.device)
+            batch = self.prep(self.x[i : i + 100])
             q.apply(self.off, self.off)
             q.capture = []
             self.model(batch)
