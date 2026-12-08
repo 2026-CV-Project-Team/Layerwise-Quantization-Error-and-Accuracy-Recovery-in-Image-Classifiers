@@ -149,10 +149,16 @@ def run(chain: Chain, args, tag: str, summary) -> None:
     print(path[["step", "promoted", "bits", "bytes", "acc_rank"]].round(2).to_string(index=False))
 
 
-def test_stage(chain: Chain, tag: str, summary, rest: float) -> None:
-    """rank에서 정한 후보만 test로 평가하고 표를 만든다."""
-    table = pd.read_csv(summary / f"{tag}_mixed_4_8.csv")
-    path = pd.read_csv(summary / f"{tag}_greedy_rank.csv", keep_default_na=False)
+def test_stage(chain: Chain, tag: str, summary, rest: float, select_tag: str | None = None) -> None:
+    """rank에서 정한 후보만 test로 평가하고 표를 만든다.
+
+    select_tag를 주면 후보는 그 설정의 rank 표에서 고르고, 평가만 지금 chain(다른 보정 seed)으로 한다.
+    보정 이미지를 바꿨을 때 같은 조합의 test 값이 얼마나 달라지는지 보려는 용도다.
+    이때 표의 acc_rank는 후보를 고를 때 쓴 값(select_tag 쪽)이고 acc_test만 지금 seed의 값이다.
+    """
+    select_tag = select_tag or tag
+    table = pd.read_csv(summary / f"{select_tag}_mixed_4_8.csv")
+    path = pd.read_csv(summary / f"{select_tag}_greedy_rank.csv", keep_default_na=False)
     n, names = chain.n, [u.name for u in chain.units]
     front = pareto(table)
     rank_x, rank_y = load_split(MODEL, "rank")
@@ -223,6 +229,8 @@ def main() -> None:
     p.add_argument("--fixed", type=int, default=8, help="--mode weight에서 활성값 비트")
     p.add_argument("--scope", default="full", choices=["full", "reduced"])
     p.add_argument("--calib-seed", type=int, default=0)
+    p.add_argument("--select-seed", type=int, default=None,
+                   help="--test에서 후보를 고를 rank 표의 보정 seed. 안 주면 --calib-seed와 같다")
     p.add_argument("--check", action="store_true", help="빠른 방식과 보통 방식의 결과가 같은지만 확인")
     p.add_argument("--test", action="store_true", help="rank 결과로 후보를 정하고 test로 평가")
     p.add_argument("--n", type=int, default=N_RANK, help="rank 앞쪽에서 쓰는 장수")
@@ -237,7 +245,10 @@ def main() -> None:
         n = chain.n
         chain.check([tuple(bits_of(c, n)) for c in (0, 1, 2, 5461, 8192, 10922, 16000, 16382, 16383)])
     elif args.test:
-        test_stage(chain, tag, summary, args.rest)
+        select_tag = None
+        if args.select_seed is not None and args.select_seed != args.calib_seed:
+            select_tag = f"{MODEL}_{args.variant}_{args.mode}" + (f"_s{args.select_seed}" if args.select_seed else "")
+        test_stage(chain, tag, summary, args.rest, select_tag)
     else:
         run(chain, args, tag, summary)
     chain.q.remove()

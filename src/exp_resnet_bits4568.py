@@ -267,7 +267,13 @@ def report(chain: Chain, table: pd.DataFrame) -> None:
     print(front[["bits", "families", "bytes", "acc_rank"]].round(2).to_string(index=False))
 
 
-def test_stage(chain: Chain, rest: float) -> None:
+def test_stage(chain: Chain, rest: float, seed: int = 0) -> None:
+    """rank에서 정한 후보만 test로 평가한다.
+
+    seed가 0이 아니면 후보는 그대로 두고(seed 0의 rank 표에서 고른 것) 보정 이미지만 바꿔서 다시 잰다.
+    결과 파일 이름 끝에 _s<seed>가 붙고, acc_rank 열은 seed 0의 값이다.
+    """
+    suffix = f"_s{seed}" if seed else ""
     table = pd.read_csv(SUMMARY / f"{MODEL}_bits4568.csv")
     path = pd.read_csv(SUMMARY / f"{MODEL}_bits4568_greedy.csv", keep_default_na=False)
     n = chain.n
@@ -277,8 +283,8 @@ def test_stage(chain: Chain, rest: float) -> None:
     uniform = table[in_family(table, "uniform")]
     need = sorted(set(front.bits) | set(best.bits) | set(uniform.bits) | set(path.bits))
     key = lambda s: tuple(int(b) for b in s.split())  # noqa: E731
-    got = chain.evaluate([key(s) for s in need], test_x, test_y, state_path=OUT / MODEL / "bits4568_test.npz",
-                         rest=rest, tag="test")
+    got = chain.evaluate([key(s) for s in need], test_x, test_y, state_path=OUT / MODEL / f"bits4568_test{suffix}.npz",
+                         rest=rest, tag=f"test{suffix}")
     test_acc = {s: got[key(s)][0] for s in need}
     fp32 = float((chain.plain_logits(test_x, None).argmax(1) == test_y).float().mean() * 100)
     fp32_bytes = chain.fp32_bytes()
@@ -288,7 +294,7 @@ def test_stage(chain: Chain, rest: float) -> None:
         df["drop_test"] = fp32 - df.acc_test
         df["mb"] = df.bytes / 1e6
         df["size_ratio"] = df.bytes / fp32_bytes
-        df.to_csv(SUMMARY / f"{MODEL}_bits4568_{name}.csv", index=False)
+        df.to_csv(SUMMARY / f"{MODEL}_bits4568_{name}{suffix}.csv", index=False)
         print(f"\n[{name}]  FP32 test {fp32:.2f}%")
         cols = [c for c in ("budget", "family", "step", "promoted", "to_bit", "bits", "families", "mb", "acc_rank", "acc_test") if c in df]
         print(df[cols].round(2).to_string(index=False))
@@ -300,13 +306,16 @@ def main() -> None:
     p.add_argument("--test", action="store_true", help="rank 결과로 후보를 정하고 test로 평가")
     p.add_argument("--n", type=int, default=5000, help="rank에서 쓰는 장수 (동작 확인용으로 줄일 때)")
     p.add_argument("--rest", type=float, default=0, help="배치 사이에 쉬는 시간(초). 노트북 발열 관리용")
+    p.add_argument("--calib-seed", type=int, default=0, help="보정 이미지 묶음 번호. --test에서만 0이 아닌 값을 쓴다")
     args = p.parse_args()
-    chain = Chain(MODEL, pick_device())
+    if args.calib_seed and not args.test:
+        p.error("--calib-seed는 --test와 같이 쓴다 (후보는 seed 0의 rank 표에서 고른다)")
+    chain = Chain(MODEL, pick_device(), args.calib_seed)
     SUMMARY.mkdir(parents=True, exist_ok=True)
     if args.check:
         chain.check([(4,) * 10, (5,) * 10, (8, 8, 6, 6, 5, 5, 4, 4, 4, 4), (4, 5, 6, 8, 4, 5, 6, 8, 4, 5), (8,) * 10])
     elif args.test:
-        test_stage(chain, args.rest)
+        test_stage(chain, args.rest, args.calib_seed)
     else:
         run(chain, args.n, args.rest)
     chain.q.remove()
