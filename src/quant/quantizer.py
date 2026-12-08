@@ -54,4 +54,6 @@ def act_qparams(min_val: torch.Tensor, max_val: torch.Tensor, bits: int):
 
 def fake_quant_act(x: torch.Tensor, scale: torch.Tensor, zero: torch.Tensor, q_max: int) -> torch.Tensor:
     # 보정 범위를 벗어난 값은 clamp에서 잘린다(clipping)
-    return scale * ((torch.round(x / scale) + zero).clamp(0, q_max) - zero)
+    # 아래·위를 따로 자르는 이유: q_max가 토큰마다 다른 텐서일 때도 쓰려고(clamp(0, 텐서)는 torch가 받지 않음).
+    # q_max가 숫자 하나일 때의 결과는 clamp(0, q_max)와 같다
+    return scale * ((torch.round(x / scale) + zero).clamp(min=0).clamp(max=q_max) - zero)
