@@ -1,17 +1,19 @@
 """ViT 5종 비교 그림. exp_vit_models, exp_jacobian이 만든 집계 CSV만 읽는다(모델을 다시 돌리지 않음).
 
-    python -m src.figures_vit     # -> results/vit_models/figures/fig19~fig22
+    python -m src.figures_vit     # -> results/vit_models/figures/fig19~fig23
 
 그림
 - fig19_vit_models: 모델별 정확도. 범위 하나 / cls 범위 분리 / 채널별 / 채널별 + cls 범위 분리 (W4A4, W6A6)
 - fig20_cls_levels: 범위 하나를 쓸 때 5비트 눈금 31칸 중 cls 토큰이 실제로 쓰는 칸 수 (블록별)
 - fig21_local:      채널별 범위에서 블록 출력을 바로 반올림했을 때 cls 토큰과 patch 토큰의 오차 (W4A4)
 - fig22_token_gain: 블록 출력에서 cls 토큰 방향과 patch 토큰 방향의 Jacobian 이득
+- fig23_cls_share:  블록 출력의 양자화 오차 중 cls 토큰 자리에 있는 몫과, 그 몫이 만드는 출력(logit) 오차의 몫
 
 그리는 원칙은 figures.py와 같다(축 하나, 글자는 영어, 색에만 기대지 않게 표식 모양을 같이 씀).
 - 모델이 5개라 한 축에 선 5개를 겹치지 않고 모델마다 칸을 나눠 그린다. 세로축은 칸끼리 같다.
 - 큰 표식과 선은 보정 seed 평균이고 작은 점이 seed별 값이다.
 - fig21, fig22는 값이 100배 넘게 차이 나서 세로축을 로그로 그린다.
+- fig23의 출력 오차 몫은 Jacobian에 실제 양자화 오차를 곱한 1차 근사값이다. 근사가 잘 맞는 W6A6(lin_ratio 0.9~1.1)으로 그린다.
 """
 from __future__ import annotations
 
@@ -131,6 +133,25 @@ def fig_token_gain(table: pd.DataFrame, out: Path) -> None:
     save(fig, out, "fig22_token_gain")
 
 
+def fig_cls_share(table: pd.DataFrame, out: Path, variant: str = "channel_minmax", bit: int = 6) -> None:
+    part = table[(table.variant == variant) & (table.bit == bit) & table.lin_cls.notna()].copy()
+    if not len(part):
+        return
+    # 1차 근사한 출력 오차 = cls 몫 + patch 몫 + 교차항. 교차항은 전체의 몇 % 수준이라 분모에 그대로 둔다
+    part["out_share"] = 100 * part.lin_cls / (part.lin_cls + part.lin_patch + part.lin_cross)
+    part["err_share"] = 100 * part.err_cls_share
+    fig, axes = small_multiples(part, [("out_share", BLUE, "o", "share of the output error it causes"),
+                                       ("err_share", ORANGE, "^", "share of the error sitting on the CLS token")],
+                                f"CLS token share (%)\n(per-channel ranges, W{bit}A{bit})", log=False)
+    for ax in axes:
+        ax.set_ylim(-3, 104)
+    # 선이 칸 위쪽을 다 지나가서 설명은 그림 아래에 둔다
+    handles, labels = axes[0].get_legend_handles_labels()
+    fig.legend(handles, labels, loc="lower center", ncol=len(labels), bbox_to_anchor=(0.5, -0.07), columnspacing=1.6)
+    fig.tight_layout()
+    save(fig, out, "fig23_cls_share")
+
+
 def main() -> None:
     p = argparse.ArgumentParser()
     p.add_argument("--summary", type=Path, default=Path("results/vit_models/summary"))
@@ -146,7 +167,9 @@ def main() -> None:
     if (args.summary / "local.csv").exists():
         fig_local(pd.read_csv(args.summary / "local.csv"), args.out)
     if args.jacobian.exists():
-        fig_token_gain(pd.read_csv(args.jacobian), args.out)
+        table = pd.read_csv(args.jacobian)
+        fig_token_gain(table, args.out)
+        fig_cls_share(table, args.out)
 
 
 if __name__ == "__main__":
