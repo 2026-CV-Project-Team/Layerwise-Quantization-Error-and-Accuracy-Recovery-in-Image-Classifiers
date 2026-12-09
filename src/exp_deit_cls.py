@@ -75,6 +75,8 @@ def give_cls_bits(q, unit_ranges: list, cls_bit: int) -> None:
                 continue  # patch_embed 출력에는 cls 토큰이 없고, 분류기 출력은 양자화하지 않는다
             if r.ndim == 1:  # 범위 하나(텐서 전체)인 방식은 토큰 축을 만들어 준다
                 r = r.view(2, 1, 1, 1).expand(2, 1, N_TOKENS, 1)
+            elif r.shape[2] == 1:  # 채널별 범위처럼 토큰 축이 1칸인 방식도 197칸으로 늘려야 0번만 바꿀 수 있다
+                r = r.expand(2, 1, N_TOKENS, r.shape[3])
             scale, zero, q_max = act_qparams(r[0], r[1], b)
             scale_c, zero_c, q_max_c = act_qparams(r[0], r[1], cls_bit)
             scale, zero = scale.clone(), zero.clone()
