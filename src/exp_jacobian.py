@@ -53,6 +53,7 @@ N_RANDOM = 2
 BATCH = 50
 BITS = {"resnet18": [4, 5, 6, 8], "deit_tiny": [5, 6, 8]}
 VARIANTS = {"resnet18": ["tensor_minmax"], "deit_tiny": ["tensor_minmax", "cls_mixed+c8"]}
+# 다른 ViT 체크포인트(imagenet_models.VITS)는 --bits, --variants로 직접 정한다. 안 주면 DeiT-Tiny와 같은 값을 쓴다
 
 
 def unfuse(model) -> None:
@@ -230,6 +231,8 @@ def main() -> None:
     p.add_argument("--models", nargs="+", default=["resnet18", "deit_tiny"])
     p.add_argument("--seeds", nargs="+", type=int, default=[0], help="보정 세트 번호 (받아 둔 것만: 0, 1)")
     p.add_argument("--n", type=int, default=N_IMAGES, help="rank 앞쪽에서 쓰는 장수")
+    p.add_argument("--bits", nargs="+", type=int, help="모델별 기본 비트 대신 쓸 비트")
+    p.add_argument("--variants", nargs="+", help="모델별 기본 범위 방식 대신 쓸 방식 (exp_deit_cls의 이름)")
     p.add_argument("--check", action="store_true", help="JVP 계산이 맞는지만 확인")
     p.add_argument("--rest", type=float, default=0, help="비트 사이에 쉬는 시간(초). 노트북 발열 관리용")
     p.add_argument("--out", default="results/jacobian")
@@ -252,9 +255,9 @@ def main() -> None:
             if gain is None:  # 무작위 방향의 이득은 FP32 모델만의 성질이라 보정 seed와 무관하다
                 gain = gains(r, inj, N_RANDOM)
                 print(f"{name}: 무작위 방향 이득 {time.time() - t0:.0f}s", flush=True)
-            for variant in VARIANTS[name]:
+            for variant in args.variants or VARIANTS.get(name, VARIANTS["deit_tiny"]):
                 set_variant(r, variant)
-                for bit in BITS[name]:
+                for bit in args.bits or BITS.get(name, BITS["deit_tiny"]):
                     tag = {"model": name, "variant": variant, "calib_seed": seed, "bit": bit, "n_images": len(r.x)}
                     rows += [{**tag, **row} for row in measure(r, inj, bit, gain)]
                     pd.DataFrame(rows).to_csv(summary / "units.csv", index=False)  # 중간에 멈춰도 남도록
