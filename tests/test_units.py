@@ -66,6 +66,25 @@ class UnitTest(unittest.TestCase):
             self.assertEqual(len(units), n)
             self.assertFalse(units[-1].quant_act)  # 분류기 logit은 기본적으로 양자화하지 않음
 
+    def test_other_vits(self):
+        # 다른 ViT 체크포인트도 단위 14개이고, 정규화가 다른 AugReg만 입력을 바꿔서 넣는다
+        from src.imagenet_models import MEAN, STD, VITS
+
+        x = torch.randn(2, 3, 224, 224)
+        for name in VITS:
+            model, units = load_model(name, pretrained=False)
+            self.assertEqual(len(units), 14, name)
+            seen = []
+            hook = model.patch_embed.register_forward_pre_hook(lambda _m, args: seen.append(args[0]))
+            model(x)
+            hook.remove()
+            cfg = model.pretrained_cfg
+            mean = torch.tensor(cfg["mean"]).view(1, 3, 1, 1)
+            std = torch.tensor(cfg["std"]).view(1, 3, 1, 1)
+            # 모델이 받는 값 = (원래 픽셀 - 체크포인트 평균) / 체크포인트 표준편차
+            pixel = x * torch.tensor(STD).view(1, 3, 1, 1) + torch.tensor(MEAN).view(1, 3, 1, 1)
+            self.assertTrue(torch.allclose(seen[0], (pixel - mean) / std, atol=1e-5), name)
+
     def test_all_weights_covered(self):
         # 모든 Conv/Linear 가중치가 정확히 한 단위에 속해야 한다(빠지거나 겹치면 안 됨)
         for name in ("resnet18", "deit_tiny"):
