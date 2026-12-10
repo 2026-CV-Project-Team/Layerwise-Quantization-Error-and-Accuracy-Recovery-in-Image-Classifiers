@@ -1,6 +1,6 @@
-"""ViT 5종 비교 그림. exp_vit_models, exp_jacobian이 만든 집계 CSV만 읽는다(모델을 다시 돌리지 않음).
+"""ViT 5종 비교 그림. exp_vit_models, exp_jacobian, exp_vit_channels가 만든 집계 CSV만 읽는다(모델을 다시 돌리지 않음).
 
-    python -m src.figures_vit     # -> results/vit_models/figures/fig19~fig23
+    python -m src.figures_vit     # -> results/vit_models/figures/fig19~fig26
 
 그림
 - fig19_vit_models: 모델별 정확도. 범위 하나 / cls 범위 분리 / 채널별 / 채널별 + cls 범위 분리 (W4A4, W6A6)
@@ -8,6 +8,9 @@
 - fig21_local:      채널별 범위에서 블록 출력을 바로 반올림했을 때 cls 토큰과 patch 토큰의 오차 (W4A4)
 - fig22_token_gain: 블록 출력에서 cls 토큰 방향과 patch 토큰 방향의 Jacobian 이득
 - fig23_cls_share:  블록 출력의 양자화 오차 중 cls 토큰 자리에 있는 몫과, 그 몫이 만드는 출력(logit) 오차의 몫
+- fig24_channel_clip: 채널별 범위에서 patch 극단값을 잘랐을 때와 cls 범위를 따로 줬을 때의 cls 토큰 오차 (W4A4)
+- fig25_channel_top:  cls 토큰 오차 중 채널 하나에 몰린 몫과, patch 값 제곱합 중 크기가 큰 토큰에 몰린 몫
+- fig26_channel_acc:  cls 오차가 큰 채널 k개에서만 cls 범위를 따로 줬을 때의 정확도
 
 그리는 원칙은 figures.py와 같다(축 하나, 글자는 영어, 색에만 기대지 않게 표식 모양을 같이 씀).
 - 모델이 5개라 한 축에 선 5개를 겹치지 않고 모델마다 칸을 나눠 그린다. 세로축은 칸끼리 같다.
@@ -152,6 +155,64 @@ def fig_cls_share(table: pd.DataFrame, out: Path, variant: str = "channel_minmax
     save(fig, out, "fig23_cls_share")
 
 
+def fig_channel_clip(table: pd.DataFrame, out: Path, bit: int = 4) -> None:
+    table = table[table.bit == bit]
+    wide = table.pivot_table(index=["model", "calib_seed", "unit_idx", "unit"], columns="setting",
+                             values="nmse_cls").reset_index()
+    columns = [("channel", BLUE, "s", "per-channel range shared with patches"),
+               ("clip99.9", ORANGE, "^", "same, patch extremes clipped (0.1% each side)"),
+               ("own", AQUA, "D", "CLS own per-channel range")]
+    fig, axes = small_multiples(wide, columns, f"CLS token rounding error\n(NMSE, {bit} bits)", log=True)
+    handles, labels = axes[0].get_legend_handles_labels()
+    fig.legend(handles, labels, loc="lower center", ncol=len(labels), bbox_to_anchor=(0.5, -0.07), columnspacing=1.6)
+    fig.tight_layout()
+    save(fig, out, "fig24_channel_clip")
+
+
+def fig_channel_top(stats: pd.DataFrame, out: Path, bit: int = 4) -> None:
+    part = stats[stats.bit == bit].copy()
+    part["top"] = 100 * part.top_share
+    part["big"] = 100 * part.big_energy
+    fig, axes = small_multiples(part, [("top", BLUE, "o", "share of the CLS error in its worst channel"),
+                                       ("big", ORANGE, "^", "share of patch energy in high-norm tokens")],
+                                "share (%)", log=False)
+    for ax in axes:
+        ax.set_ylim(-3, 104)
+    handles, labels = axes[0].get_legend_handles_labels()
+    fig.legend(handles, labels, loc="lower center", ncol=len(labels), bbox_to_anchor=(0.5, -0.07), columnspacing=1.6)
+    fig.tight_layout()
+    save(fig, out, "fig25_channel_top")
+
+
+def fig_channel_acc(acc: pd.DataFrame, out: Path) -> None:
+    acc = acc[acc.set == "test"]
+    models = have(acc)
+    if not models:
+        return
+    order = ["0", "1", "4", "16", "all"]
+    fig, axes = plt.subplots(1, len(models), figsize=(2.25 * len(models), 2.9), sharey=True, squeeze=False)
+    for k, (ax, (model, name)) in enumerate(zip(axes[0], models)):
+        part = acc[acc.model == model].assign(k=lambda d: d.k.astype(str))
+        ax.axhline(part.acc_fp32.mean(), color=MUTED, linewidth=0.9, linestyle=(0, (3, 2)), label="FP32")
+        for bit, color, marker in ((5, ORANGE, "^"), (4, BLUE, "o")):
+            wide = part[part.bit == bit].pivot_table(index="k", columns="calib_seed", values="acc").reindex(order)
+            ax.plot(range(len(order)), wide.mean(axis=1), color=color, linewidth=1.3, marker=marker, markersize=4,
+                    markeredgecolor="white", markeredgewidth=0.5, label=f"W{bit}A{bit}", zorder=3)
+            if wide.shape[1] > 1:
+                for seed in wide.columns:
+                    ax.scatter(range(len(order)), wide[seed], s=4, color=color, alpha=0.55, linewidth=0, zorder=2)
+        ax.set_xticks(range(len(order)))
+        ax.set_xticklabels(order)
+        ax.set_ylim(-3, 88)
+        panel(ax, "abcde"[k], name)
+    axes[0][0].set_ylabel("top-1 accuracy on test (%)")
+    fig.supxlabel("channels where the CLS token gets its own range (worst first)", fontsize=8, y=0.06)
+    handles, labels = axes[0][0].get_legend_handles_labels()
+    fig.legend(handles, labels, loc="lower center", ncol=len(labels), bbox_to_anchor=(0.5, -0.07), columnspacing=1.6)
+    fig.tight_layout()
+    save(fig, out, "fig26_channel_acc")
+
+
 def main() -> None:
     p = argparse.ArgumentParser()
     p.add_argument("--summary", type=Path, default=Path("results/vit_models/summary"))
@@ -166,6 +227,11 @@ def main() -> None:
         fig_levels(pd.read_csv(args.summary / "ranges.csv"), args.out)
     if (args.summary / "local.csv").exists():
         fig_local(pd.read_csv(args.summary / "local.csv"), args.out)
+    if (args.summary / "channels.csv").exists():
+        fig_channel_clip(pd.read_csv(args.summary / "channels.csv"), args.out)
+        fig_channel_top(pd.read_csv(args.summary / "channel_stats.csv"), args.out)
+    if (args.summary / "channel_acc.csv").exists():
+        fig_channel_acc(pd.read_csv(args.summary / "channel_acc.csv"), args.out)
     if args.jacobian.exists():
         table = pd.read_csv(args.jacobian)
         fig_token_gain(table, args.out)
