@@ -22,7 +22,7 @@
 3. cls 오차가 채널 몇 개에 몰려 있는지 (channel_stats.csv): 오차가 큰 채널부터 더해서 50%, 90%가 되는 채널 수
 4. 극단값을 만드는 토큰 (channel_stats.csv): L2 크기가 중앙값의 3배를 넘는 patch 토큰의 비율과,
    채널의 min, max가 그런 토큰에서 나온 비율. 값 제곱합이 가장 큰 채널 하나의 몫(cls_top1, patch_top1)
-5. 채널별 원자료 (channel_detail.csv, 보정 seed 0만)
+5. 채널별 원자료 (channel_detail.csv, 보정 seed 0만). 4MB라 summary 밖에 두고 저장소에는 올리지 않는다
 6. 정확도 확인 (channel_acc.csv, --acc를 줄 때만): 채널별 범위를 그대로 두고, cls 오차가 큰 채널 k개에서만
    cls 토큰에 범위를 따로 줬을 때의 test 정확도. k = 0은 channel_minmax와 같고 k = 전부는 cls를 채널마다 따로 준 것이다.
    오차가 채널 한두 개에 몰린 모델이면 k = 1에서 정확도가 거의 다 돌아와야 한다.
@@ -34,10 +34,10 @@
   channels.csv의 nmse_cls, nmse_patch는 local.csv와 같은 정의(이미지별 NMSE의 평균)다.
 - 범위에는 0을 넣는다(act_qparams 규칙). 폭도 0을 넣은 폭으로 잰다.
 
-출력: results/vit_models/summary/{channels,channel_stats,channel_detail,channel_acc}.csv
+출력: results/vit_models/summary/{channels,channel_stats,channel_acc}.csv, results/vit_models/channel_detail.csv
 실행 예
-    python -m src.exp_vit_channels --seeds 0 1 2     # 모델 5종, seed 하나에 4분 정도
-    python -m src.exp_vit_channels --seeds 0 --acc   # 정확도 확인까지. test 1만 장, 40분 정도
+    python -m src.exp_vit_channels --seeds 0 1 2     # 모델 5종, seed 하나에 5분 정도
+    python -m src.exp_vit_channels --seeds 0 --acc   # 정확도 확인까지. test 1만 장, 80분 정도
 """
 from __future__ import annotations
 
@@ -192,6 +192,9 @@ def measure(r: Runner, stats: list[dict], samples: dict[int, dict], bits):
                 "top_share": float(order[0]), "top_ch": top, "top_ratio": float(full[top] / own[top]),
                 "top_levels": float((c_hi - c_lo)[top] / (full[top] / (2**b - 1))),
                 "top_mean_steps": float(cls_mean[top].abs() / (full[top] / (2**b - 1))),
+                # 그 채널의 범위 폭과 전체 채널의 중앙값, 그 채널에서 cls 값의 평균과 표준편차(이미지 간)
+                "top_width": float(full[top]), "median_width": float(full.median()),
+                "top_cls_mean": float(cls_mean[top]), "top_cls_std": float(cls_std[top]),
                 "cls_top_ch": int(cls_energy.argmax()), "patch_top_ch": samples[i]["patch_top_ch"],
                 "top5pct_share": float(order[max(round(c * 0.05), 1) - 1]),
                 # cls 값이 patch 몸통(분위수 구간) 밖으로 나가 있는 채널의 비율
@@ -278,7 +281,7 @@ def main() -> None:
             merge(summary / "channels.csv", rows, ["model", "calib_seed"])
             merge(summary / "channel_stats.csv", stat_rows, ["model", "calib_seed"])
             if seed == 0:  # 채널별 원자료는 커서 seed 0만 남긴다
-                merge(summary / "channel_detail.csv", detail, ["model", "calib_seed"])
+                merge(summary.parent / "channel_detail.csv", detail, ["model", "calib_seed"])
             bit = args.bits[0]
             print(f"\n[{model}, 보정 seed {seed}, {bit}비트, cls 토큰 NMSE]  {time.time() - t0:.0f}s")
             print(rows[rows.bit == bit].pivot(index="unit", columns="setting", values="nmse_cls")
