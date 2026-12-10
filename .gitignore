@@ -14,3 +14,6 @@ __pycache__/
 .DS_Store
 # ImageNet 원본과 전처리 배열은 용량이 커서 올리지 않음 (분할 목록 data/splits/만 올림)
 data/imagenet/
+
+# 과업 비교 실험 데이터(CIFAR-10/100, Flowers102)도 용량 때문에 올리지 않음 (분할 번호 data/splits/tasks_*.json만 올림)
+data/tasks/
