@@ -80,3 +80,5 @@ python -m src.verify_augreg_cls41_constant --n 10000 --out results/augreg_cls41_
 ```
 
 요약 코드는 `src/summarize_augreg_channel41_propagation.py`, `src/summarize_augreg_channel41_block_sweep.py`, `src/summarize_augreg_cls41_constant.py`다. 이미지별 예측과 전처리 이미지 캐시는 저장소의 `.gitignore` 규칙에 따라 PR에 포함하지 않았다.
+
+전체 모델 W4A4에서 채널 41을 분리한 효과와 ViT-Small AugReg의 공간 패턴은 [후속 검증](full_w4a4_followup.md)에 정리했다.

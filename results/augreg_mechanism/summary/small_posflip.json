@@ -1,0 +1,10 @@
+{
+  "model": "vit_small_patch16_224.augreg_in21k_ft_in1k",
+  "block": 6,
+  "channel": 202,
+  "images": 500,
+  "position_flip_matches_mirrored_baseline": 15,
+  "position_flip_matches_unchanged_baseline": 232,
+  "position_flip_top_corners": 1,
+  "position_flip_median_max_abs": 265.25555419921875
+}

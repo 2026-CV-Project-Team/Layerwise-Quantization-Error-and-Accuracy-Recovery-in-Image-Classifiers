@@ -1,0 +1,5 @@
+model,calib_seed,condition,test_images,correct,top1_pct
+vit_tiny_patch16_224.augreg_in21k_ft_in1k,0,fp32,10000,7519,75.19
+vit_tiny_patch16_224.augreg_in21k_ft_in1k,0,shared,10000,191,1.91
+vit_tiny_patch16_224.augreg_in21k_ft_in1k,0,cls41_late,10000,1146,11.46
+vit_tiny_patch16_224.augreg_in21k_ft_in1k,0,cls_all,10000,2726,27.26
