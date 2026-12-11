@@ -1,0 +1,48 @@
+{
+  "model": "vit_tiny_patch16_224.augreg_in21k_ft_in1k",
+  "block": 9,
+  "channel": 41,
+  "calibration_images": 2048,
+  "test_images": 500,
+  "test_sampling_seed": 20261211,
+  "bits": 4,
+  "model_input_mean": [
+    0.5,
+    0.5,
+    0.5
+  ],
+  "model_input_std": [
+    0.5,
+    0.5,
+    0.5
+  ],
+  "shared_calibration_range": [
+    -590.474853515625,
+    8.153244018554688
+  ],
+  "cls_only_calibration_range": [
+    -15.406981468200684,
+    -10.561386108398438
+  ],
+  "cls_mapped_to_zero_shared_fraction": 1.0,
+  "cls_mapped_to_zero_cls_only_fraction": 0.0,
+  "cls_mae_shared": 13.10889720916748,
+  "cls_mae_cls_only": 0.2562417685985565,
+  "test_patch_abs_p50": 4.067810773849487,
+  "test_patch_abs_p99": 505.4119171142577,
+  "test_patch_abs_p999": 565.0797066040044,
+  "test_patch_abs_max": 598.9672241210938,
+  "spearman_median_abs_channel_vs_input_contrast": 0.1335073193666377,
+  "selected_extreme_indices": [
+    4752,
+    6487,
+    7637,
+    8814
+  ],
+  "selected_random_indices": [
+    5935,
+    1563,
+    3015,
+    8440
+  ]
+}
