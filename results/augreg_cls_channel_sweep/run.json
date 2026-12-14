@@ -1,0 +1,11 @@
+{
+  "model": "vit_tiny_patch16_224.augreg_in21k_ft_in1k",
+  "block_index": 9,
+  "calibration_images": 2048,
+  "rank_images": 5000,
+  "test_images": 10000,
+  "bits": 4,
+  "intervention": "CLS only, one channel at a time, shared channel min-max",
+  "other_activations_and_weights": "FP32",
+  "max_baseline_logit_difference": 4.76837158203125e-06
+}
