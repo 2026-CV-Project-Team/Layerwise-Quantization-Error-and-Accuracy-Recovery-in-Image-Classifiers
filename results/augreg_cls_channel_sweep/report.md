@@ -34,3 +34,5 @@ FP32 기준 Top-1은 **75.19%**다. 채널 41은 test 10,000장에서 정답→�
 한 체크포인트·한 블록, 한 보정 seed를 대상으로 한 모의 양자화다. 같은 test 10,000장은 앞선 실험에서도 사용했으며 새로운 독립 데이터셋이 아니다. 각 채널을 따로 바꿨으므로 여러 채널을 동시에 양자화할 때의 상호작용, 실제 추론 속도·메모리, 범위 설정값의 구현 비용은 측정하지 않았다. 앞선 [전체 W4A4 후속 검증](../augreg_mechanism/summary/full_w4a4_followup.md)에서는 블록 7~10의 채널 41만 CLS 전용 범위로 처리해 약 2%에서 11~13%로 개선됐지만, 국소 개입의 12.44%p와 직접 합산할 수 없다.
 
 원자료: [4비트 전 채널 선별](rank_all_channels.csv), [4비트 별도 평가](test_selected_channels.csv), [0 치환 전 채널 선별](rank_zero_all_channels.csv), [0 치환 별도 평가](test_zero_selected_channels.csv), [보정 범위](calibration_ranges.csv), [조건 기록](run.json). 실행 코드: `src.verify_augreg_cls_channel_sweep`, `src.verify_augreg_cls_channel_zero`, `src.plot_augreg_cls_channel_sweep`.
+
+선택한 네 채널(41·34·39·52)을 블록 0~11에서 같은 방식으로 비교한 결과는 [블록별 후속 실험](../augreg_cls_block_channel_grid_a4/report.md)에 정리했다.
