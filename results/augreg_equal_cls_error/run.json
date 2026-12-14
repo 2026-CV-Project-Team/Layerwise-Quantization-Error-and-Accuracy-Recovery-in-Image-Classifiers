@@ -1,0 +1,26 @@
+{
+  "model": "vit_tiny_patch16_224.augreg_in21k_ft_in1k",
+  "offset": 0,
+  "n": 10000,
+  "blocks": [
+    7,
+    8,
+    9,
+    10,
+    11
+  ],
+  "channels": [
+    41,
+    34,
+    39,
+    52,
+    77,
+    173
+  ],
+  "shifts": [
+    1,
+    10
+  ],
+  "intervention": "Add fixed signed shift to one CLS coordinate; all else FP32",
+  "elapsed_seconds": 932.6139146
+}
