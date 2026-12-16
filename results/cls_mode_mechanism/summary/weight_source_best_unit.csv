@@ -1,0 +1,13 @@
+model,seed,mode,best_unit,best_unit_accuracy_pct,baseline_accuracy_pct,all_blocks_accuracy_pct
+vit_tiny,0,round,weights_unit_block0_restored,61.7,58.3,60.6
+vit_tiny,0,floor,weights_unit_patch_embed_restored,50.8,29.799999999999997,42.1
+vit_tiny,0,trunc_zero,weights_unit_block1_restored,19.2,17.8,18.8
+vit_tiny,1,round,weights_unit_block5_restored,63.5,62.7,63.0
+vit_tiny,1,floor,weights_unit_patch_embed_restored,53.5,30.099999999999998,43.5
+vit_tiny,1,trunc_zero,weights_unit_patch_embed_restored,24.7,24.099999999999998,25.5
+deit3_small,0,round,weights_unit_block0_restored,74.0,73.5,72.89999999999999
+deit3_small,0,floor,weights_unit_patch_embed_restored,8.0,2.4,59.599999999999994
+deit3_small,0,trunc_zero,weights_unit_patch_embed_restored,32.300000000000004,31.2,30.9
+deit3_small,1,round,weights_unit_block2_restored,77.4,75.7,75.8
+deit3_small,1,floor,weights_unit_patch_embed_restored,8.7,3.1,63.9
+deit3_small,1,trunc_zero,weights_unit_block4_restored,42.199999999999996,38.3,39.0
