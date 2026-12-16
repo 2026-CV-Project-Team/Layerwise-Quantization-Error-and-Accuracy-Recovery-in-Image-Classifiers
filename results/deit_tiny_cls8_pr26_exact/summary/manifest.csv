@@ -1,0 +1,5 @@
+family,seed,images,seconds,device
+full,0,1000,66.44252899999992,cuda
+source,0,1000,62.671753300001,cuda
+full,1,1000,66.22319149999748,cuda
+source,1,1000,62.90807770000174,cuda
