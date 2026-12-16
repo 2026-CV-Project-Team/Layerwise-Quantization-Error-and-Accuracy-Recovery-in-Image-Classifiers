@@ -1,0 +1,14 @@
+{
+  "model": "vit_small_patch16_224.augreg_in21k_ft_in1k",
+  "block": 6,
+  "channel": 202,
+  "shared": [
+    -295.92315673828125,
+    7.204253196716309
+  ],
+  "cls": [
+    -12.041451454162598,
+    -7.436613082885742
+  ],
+  "calibration_images": 2048
+}

@@ -1,4 +1,4 @@
-"""Screen all 192 CLS channels at each selected AugReg transformer block.
+"""Screen every CLS channel at each selected ViT transformer block.
 
 The only intervention is shared-range 4-bit fake quantization of one CLS scalar
 after one block. Other activations and all weights stay FP32. A small rank set
@@ -168,19 +168,20 @@ def evaluate(model, images, labels, ranges, channels_by_block, device, cfg, args
                   ranges, channels_by_block)
 
 
-def select_channels(rank, blocks, top):
+def select_channels(rank, blocks, top, anchor_channel):
     selected = {}
     for b in blocks:
         subset = rank.loc[rank.block == b].sort_values(
             ["drop_pp", "prediction_changed"], ascending=False)
-        selected[b] = list(dict.fromkeys(subset.head(top).channel.astype(int).tolist() + [41]))
+        anchor = [] if anchor_channel is None else [anchor_channel]
+        selected[b] = list(dict.fromkeys(subset.head(top).channel.astype(int).tolist() + anchor))
     return selected
 
 
 @torch.inference_mode()
 def run(args):
     device = pick_device()
-    model = timm.create_model(MODEL, pretrained=True).eval().to(device)
+    model = timm.create_model(args.model, pretrained=True).eval().to(device)
     cfg = model.pretrained_cfg
     args.out.mkdir(parents=True, exist_ok=True)
     range_path = args.out / "calibration_ranges.csv"
@@ -200,7 +201,9 @@ def run(args):
     evaluate(model, rank_images[:args.screen_n], rank_labels[:args.screen_n],
              ranges, all_channels, device, cfg, args, "rank")
     rank = pd.read_csv(args.out / "rank_summary.csv")
-    selected = select_channels(rank, blocks, args.top)
+    if args.anchor_channel is not None and not 0 <= args.anchor_channel < model.num_features:
+        raise ValueError("Invalid anchor channel")
+    selected = select_channels(rank, blocks, args.top, args.anchor_channel)
     (args.out / "selection.json").write_text(json.dumps(selected, indent=2), encoding="utf-8")
     print("selected", selected, flush=True)
     if args.test_n:
@@ -208,20 +211,24 @@ def run(args):
         evaluate(model, test_images[:args.test_n], test_labels[:args.test_n],
                  ranges, selected, device, cfg, args, "test")
     (args.out / "run.json").write_text(json.dumps({
-        "model": MODEL, "blocks": blocks, "screen_n": args.screen_n,
+        "model": args.model, "blocks": blocks, "screen_n": args.screen_n,
         "test_n": args.test_n, "calibration_seed": args.calib_seed,
         "bits": 4, "top_per_block": args.top,
+        "anchor_channel": args.anchor_channel,
         "intervention": "one CLS channel per block, shared-range A4, other values FP32",
     }, indent=2), encoding="utf-8")
 
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("--model", default=MODEL)
     p.add_argument("--blocks", nargs="+", type=int, default=list(range(12)))
     p.add_argument("--screen-n", type=int, default=500)
     p.add_argument("--test-n", type=int, default=10000)
     p.add_argument("--calib-seed", type=int, default=0)
     p.add_argument("--top", type=int, default=5)
+    p.add_argument("--anchor-channel", type=int, default=41)
+    p.add_argument("--no-anchor", action="store_const", const=None, dest="anchor_channel")
     p.add_argument("--batch", type=int, default=16)
     p.add_argument("--group", type=int, default=8)
     p.add_argument("--progress-every", type=int, default=100)

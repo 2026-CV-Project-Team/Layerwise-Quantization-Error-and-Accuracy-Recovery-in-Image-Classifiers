@@ -1,0 +1,5 @@
+model,block,channel,condition,images,baseline_top1_pct,top1_pct,drop_pp,correct_to_wrong,wrong_to_correct,prediction_changed,mean_logit_nmse,mean_cls_abs_error,cls_zero_pct
+vit_small_patch16_224.augreg_in21k_ft_in1k,6,202,baseline,10000,81.8,81.8,0.0,0,0,0,0.0,0.0,0.0
+vit_small_patch16_224.augreg_in21k_ft_in1k,6,202,shared4,10000,81.8,81.63,0.17,158,141,437,0.04223375782966614,9.23851651611328,84.17
+vit_small_patch16_224.augreg_in21k_ft_in1k,6,202,separate4,10000,81.8,81.81,-0.01,2,3,7,2.5679893371125218e-05,0.19989241886138917,0.0
+vit_small_patch16_224.augreg_in21k_ft_in1k,6,202,zero,10000,81.8,81.59,0.21,167,146,455,0.047032503426074984,9.375211587524413,100.0

@@ -1,0 +1,12 @@
+{
+  "model": "vit_small_patch16_224.augreg_in21k_ft_in1k",
+  "channel": 202,
+  "blocks": [
+    8,
+    9
+  ],
+  "offset": 0,
+  "n": 10000,
+  "calibration_seed": 0,
+  "elapsed_seconds": 766.293054
+}
