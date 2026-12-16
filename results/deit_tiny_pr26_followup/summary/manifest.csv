@@ -1,0 +1,17 @@
+family,seed,mode,seconds,device
+policy,0,round,23.632907300001534,auto
+repair,0,round,97.94383620000008,cuda
+policy,0,floor,25.46729250000135,auto
+repair,0,floor,97.60693710000123,cuda
+stages,0,floor,69.42031599999973,cuda
+policy,0,trunc_zero,24.578743599999143,auto
+repair,0,trunc_zero,101.93517700000302,cuda
+stages,0,trunc_zero,71.95684649999748,cuda
+policy,1,round,24.250207700002647,auto
+repair,1,round,99.63019290000011,cuda
+policy,1,floor,23.90794140000071,auto
+repair,1,floor,105.05513930000234,cuda
+stages,1,floor,64.68984590000036,cuda
+policy,1,trunc_zero,24.857044800002768,auto
+repair,1,trunc_zero,111.6363930999978,cuda
+stages,1,trunc_zero,66.01782079999975,cuda
