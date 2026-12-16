@@ -1,3 +1,5 @@
+# 실험을 돌린 환경: Python 3.13.7, torch 2.10.0, torchvision 0.25.0, timm 1.0.31,
+# numpy 2.4.1, pandas 3.1.1, scipy 1.17.0, matplotlib 3.10.8, h5py 3.16.0 (Apple M4, MPS)
 torch
 torchvision
 numpy

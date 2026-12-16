@@ -1,27 +1,82 @@
-# 효율적인 층별 양자화 설계
+# 층별 양자화 오차와 분류 정확도 회복
 
-층별 오차와 정확도 회복을 분석해 효율적인 양자화 방법을 찾는다.
+컴퓨터비전 프로젝트(2026년 2학기) 기말 과제. 팀원: 김진서, 이하형, 정채호준
 
-팀원: 김진서, 이하형, 정채호준
+재학습 없는 양자화(PTQ)에서 "오차가 큰 층"과 "정확도를 망치는 층"이 같은지 보고, 다르다면 무엇이 민감도를 정하는지, 그걸 알면 정확도를 얼마나 되찾을 수 있는지를 CNN(ResNet-18)과 ViT 5종에서 실험했다.
 
-## 주제
+## 최종 결과물
 
-6-Conv 예비실험에서는 재학습 없는 양자화(PTQ)를 적용해, 양자화 오차(NMSE)가 큰 층과 FP32로 되돌렸을 때 정확도가 많이 회복되는 층이 같은지 본다.
-오차가 큰 층이 꼭 예측을 망치는 층은 아닐 수 있다는 게 가설.
+| 자료 | 위치 |
+|---|---|
+| 최종 보고서 (28쪽, 한글) | [docs/final/최종보고서_김진서_이하형_정채호준.hwpx](docs/final/최종보고서_김진서_이하형_정채호준.hwpx) |
+| 최종 발표자료 (25장) | [PDF](docs/final/최종발표_김진서_이하형_정채호준.pdf), [pptx](docs/final/최종발표_김진서_이하형_정채호준.pptx) |
+| 보고서 그림 21개 | [docs/final/figures/](docs/final/figures/) (`python -m src.figures_report`로 다시 그림) |
+| 1차 중간발표 (6-Conv) | [docs/김진서_정채호준_이하형_6-Conv_quantization_presentation.pdf](docs/김진서_정채호준_이하형_6-Conv_quantization_presentation.pdf) |
 
-실험은 두 단계로 나눠서 진행한다.
+## 결과 요약
 
-1. 6-Conv CNN + 3D-Shapes : 직접 학습한 작은 모델. Shape / Color / Scale 속성별로 어느 층이 영향을 주는지 확인 (진행 중)
-2. ResNet-18, DeiT-Tiny + ImageNet-1K : 두 모델로 실험을 확장한다. 새로 학습할지 사전학습 가중치를 사용할지는 미정 (아직 구현 안 함)
+숫자는 전부 ImageNet-1K 기준이고, 정확도는 최종 평가용 10,000장에서 잰 값이다. 자세한 조건과 표는 아래 각 절과 보고서에 있다.
 
-자세한 설정값은 docs/experiment_spec.md 참고. 아직 확정 안 된 값은 잠정이라고 적어놨음.
+**1. 오차가 큰 층과 민감한 층은 다르다 (ResNet-18)**
 
-## 향후 연구 방향
+- 마지막 블록에 쌓인 오차의 80~90%는 앞 단위에서 넘어온 것이고, 그 층에서 새로 생긴 몫은 9~18%다. 교차항은 6% 미만.
+- 반대로 정확도는 앞쪽 단위가 좌우한다. 같은 크기의 오차라도 최종 출력에서 stem은 3.94배로 커지고 layer4.1은 0.11배로 줄어든다.
+- 이 차이는 그 단위 뒤에 남은 계산의 Jacobian 이득(2.40 → 0.02)으로 설명된다. 1차 근사로 예측한 증폭률이 실제 값과 중앙값 1.00~1.12배로 맞는다.
 
-1. ResNet-18과 DeiT-Tiny에서 실험한다. 신규 학습과 사전학습 모델 사용 중 어느 방식을 택할지는 추후 결정한다.
-2. 현재 방식 외 다른 양자화 기법을 적용해 비교한다.
-3. 비트 수, 대상 층 등 다양한 조건에서 반복 실험한다.
-4. 층 위치와 양자화 기법 등의 조건을 종합해 효율적인 양자화 설계 기법을 제안한다.
+**2. 그래서 비트는 앞쪽에 줘야 한다 (ResNet-18, 가중치 저장 용량이 같을 때)**
+
+| 용량 한도 | 균등 비트 | 4·8비트 혼합 | 4·5·6·8비트 혼합 |
+|---|---|---|---|
+| 전 단위 5비트 | 58.52% | 66.22% | 67.86% |
+| 전 단위 6비트 | 67.25% | 66.86% | 68.64% |
+
+FP32는 69.19%, 전 단위 8비트는 68.94%다. 단위 하나씩만 낮춰 본 30번의 측정으로 고른 조합이 직접 탐색한 조합과 거의 같다(68.14% 대 68.64%).
+
+**3. ViT는 층이 아니라 cls 토큰 방향이 민감하다 (ViT 5종)**
+
+- 뒤쪽 블록으로 갈수록 cls 토큰 방향의 이득이 커지고(DeiT-Tiny 0.85 → 26.3) patch 토큰 방향은 0이 된다.
+- cls 토큰의 오차는 블록 출력 오차의 약 0.4%뿐인데, 블록 10에서는 출력 오차의 92~99%를 만든다(채널별 범위, W6A6, 1차 근사).
+- 범위를 토큰 전체가 같이 쓰면 patch 토큰이 범위를 정해서 cls 토큰이 눈금을 거의 못 받는다. 채널별 범위에 cls 토큰 범위만 따로 주면 W4A4에서 다섯 모델 모두 오른다.
+
+| 모델 (FP32) | 채널별 범위 | + cls 범위 분리 | 차이 |
+|---|---|---|---|
+| DeiT-Tiny (71.90) | 33.76 | 43.98 | +10.2%p |
+| DeiT-Small (79.73) | 58.97 | 67.79 | +8.8%p |
+| DeiT III-Small (81.36) | 49.90 | 58.29 | +8.4%p |
+| ViT-Tiny AugReg (75.19) | 1.86 | 28.40 | +26.5%p |
+| ViT-Small AugReg (81.80) | 47.12 | 55.14 | +8.0%p |
+
+W4A4, 보정 seed 3개 평균(%). CNN과 달리 블록별로 비트를 섞는 건 효과가 없었다(DeiT-Tiny, 4·8비트 16,384개 조합 전수).
+
+**4. 큰 patch 값은 어디서 오는가 (ViT-Tiny AugReg, 이하형)**
+
+- 채널 41의 patch 최댓값이 블록 6 출력 8.69에서 블록 7 MLP 출력 535로 뛴다. 500장 모두 네 모서리 patch였고, 모서리와 가운데의 위치 임베딩을 바꾸면 큰 값도 가운데로 옮겨 간다.
+- 그 채널 하나만 4비트로 양자화하면 블록 7에서는 24.88%까지 떨어지고 cls 범위를 따로 주면 74.62%로 돌아온다. 블록 11에서는 차이가 없다(75.21% 대 75.20%). 오차의 크기만이 아니라 그 뒤의 전달 경로가 함께 정확도를 정한다는 뜻이다.
+
+### 읽을 때 주의할 점
+
+- 모의 양자화(fake quantization)이고, 활성값은 단위(블록)의 **출력만** 양자화했다. 블록 안쪽 활성값까지 양자화하는 다른 논문의 W4A4 같은 표기와 조건이 달라서 정확도를 나란히 놓으면 안 된다. 범위는 min-max만 썼다.
+- 채널별 범위와 patch 이상치는 이미 알려진 것이다(FQ-ViT, RepQ-ViT, "Vision Transformers Need Registers" 등). 우리가 따로 본 건 cls / patch 범위를 나눴을 때의 비교, 토큰 종류별 Jacobian 이득, 큰 patch 값이 cls 오차로 이어지는 경로다.
+- ViT 5종은 모두 patch 16, 블록 12개, Tiny·Small 크기의 cls 토큰 분류 모델이다. Base 이상이나 평균 풀링 모델은 안 봤다.
+- 큰 patch 값의 원인은 ViT-Tiny AugReg 한 모델에서만 확인했다.
+- 이하형의 토큰 간 전달 실험(1,000장 기준)과 나머지 실험을 한 조건으로 다시 맞춰 보는 검증은 하지 못했다.
+
+## 문서 안내
+
+이 README의 아래쪽은 실험을 한 순서대로 적은 기록이다. 각 절의 "잠정"은 그 절을 쓸 때의 상태이고, 최종으로 쓴 숫자와 문장은 보고서를 기준으로 한다.
+
+| 내용 | 어디에 |
+|---|---|
+| 6-Conv + 3D-Shapes 예비실험 (1차 중간발표) | 아래 "6-Conv 결과", "도메인 실험 1차", "최종 출력 오차" |
+| ResNet-18, DeiT-Tiny 층별 민감도와 오차 전달 | 아래 "ImageNet 사전학습 모델", "오차 전달 분석" |
+| 같은 용량에서의 비트 배분 | 아래 "ResNet-18 4·8비트 전수 비교", "ResNet-18: 5·6비트까지 섞기", "DeiT-Tiny: 블록별 4·8비트 배분" |
+| 2차 발표 피드백 보완 (교차항, Jacobian, cls 제거 실험) | 아래 "2차 발표 피드백 보완" |
+| ViT 5종 확장, 채널 단위 분석 | 아래 "ViT 5종으로 넓히기" |
+| 과업 비교 (CIFAR-10/100, Flowers102) | 아래 "과업 비교" |
+| 양자화 방식(반올림 규칙)별 오차 전달 (이하형) | [docs/imagenet_rounding_mode_propagation.md](docs/imagenet_rounding_mode_propagation.md), [docs/vit_rounding_calibration.md](docs/vit_rounding_calibration.md) |
+| patch → cls 오차 전달 경로 (이하형) | [docs/vit_cls_error_path.md](docs/vit_cls_error_path.md), [results/deit_token_causality/summary/report.md](results/deit_token_causality/summary/report.md), [results/deit_tiny_cls8_pr26_exact/summary/report.md](results/deit_tiny_cls8_pr26_exact/summary/report.md) |
+| ViT-Tiny AugReg 채널 41 원인 (이하형) | [results/augreg_mechanism/summary/report.md](results/augreg_mechanism/summary/report.md), [results/augreg_cls41_cause/report.md](results/augreg_cls41_cause/report.md) |
+| 실험 규격 (6-Conv) | [docs/experiment_spec.md](docs/experiment_spec.md) |
 
 ## 환경
 
@@ -69,21 +124,22 @@ python -m src.figures --exp results/6conv_fold
 
 ```
 src/
-  data.py         데이터 로드, 분할 (모든 seed 동일)
-  models.py       6-Conv 모델
-  train.py        FP32 학습
-  quant/
-    fold.py       Conv-BN folding
-    quantizer.py  fake quantization
-    qmodel.py     folding된 모델 + 층별 on/off, calibration
-  exp_6conv.py    본 실험
-  exp_extra.py    조건 추가 (W5A5 등)
-  exp_domain.py   도메인 실험 1차 (배경, noise, blur)
-  analyze.py      집계 (순위 상관, mixed precision, Pareto)
-  figures.py      그림
-tests/            단위 테스트
-docs/             실험 규격
-results/          summary랑 그림 PNG만 올림 (모델, 이미지별 예측은 제외)
+  data.py, models.py, train.py     6-Conv: 데이터 분할, 모델, FP32 학습
+  quant/                           fake quantization, Conv-BN folding, 단위별 on/off와 보정 (units.py가 ResNet·ViT 단위 정의)
+  exp_6conv.py, exp_extra.py, exp_domain.py, exp_output_error.py    6-Conv 실험
+  imagenet_data.py, imagenet_models.py                              ImageNet 분할과 사전학습 모델
+  exp_imagenet*.py                 ResNet-18, DeiT-Tiny 조건별·단위별 실험, 오차 전달, 보정 반복, 4·8비트 전수
+  exp_resnet_bits4568.py, exp_deit_mixed48.py, bit_search.py        같은 용량에서의 비트 배분
+  exp_cross_terms.py, exp_jacobian.py, exp_deit_cls.py, exp_deit_tokens.py   2차 피드백 보완 (교차항, Jacobian, cls 토큰)
+  exp_vit_models.py, exp_vit_channels.py                            ViT 5종 확장, 채널 단위 분석
+  exp_tasks.py                     과업 비교 (CIFAR-10/100, Flowers102)
+  exp_imagenet_propagation_rounding*.py, exp_deit_*.py, exp_augreg_*.py, *_augreg_*.py   이하형 실험 (반올림 규칙, 토큰 간 전달, AugReg 채널 41)
+  analyze.py, *_summary.py, summarize_*.py                          집계
+  figures*.py, plot_*.py           그림 (집계 CSV만 읽음). figures_report.py가 보고서용 그림
+tests/            단위 테스트 (python -m unittest discover -s tests -t .)
+docs/             실험 규격, 발표자료, 이하형 실험 문서
+docs/final/       최종 보고서, 발표자료, 보고서 그림
+results/          summary(집계 CSV, report.md)랑 그림 PNG만 올림 (모델, 이미지별 예측은 제외)
 ```
 
 ## 실험 설정 (6-Conv)
@@ -1480,4 +1536,5 @@ cls 토큰 NMSE, block8~11 평균
 - 모의 양자화라 정확도만 봄. 토큰별·채널별 scale을 실제 정수 연산에 쓰는 비용은 따지지 않음
 - 채널 단위 분석은 그 자리 반올림 오차(rank 500장)이고 분위수는 보정 256장으로 구함. 채널 k개 정확도 확인은 보정 seed 0 하나임
 - 큰 patch 토큰이 왜 생기는지, 거의 상수인 그 채널의 cls 값이 왜 정확도에 중요한지는 안 봄. 큰 토큰의 기준(L2 크기가 중앙값의 3배)도 임의로 정한 것임
+  - 이 질문은 이후 이하형이 ViT-Tiny AugReg에서 확인함(`results/augreg_mechanism/summary/report.md`). 모서리 위치 임베딩에서 시작해 블록 7 MLP에서 커지고, 오차의 영향은 블록마다 다름
 - 이하형의 토큰 인과 실험(PR #27~#31, patch 오차가 뒤쪽 블록 attention을 거쳐 cls로 넘어감)과 모델 4종이 겹침. 두 결과를 한 이야기로 묶는 건 아직 안 함
