@@ -1,0 +1,25 @@
+{
+  "model": "vit_tiny_patch16_224.augreg_in21k_ft_in1k",
+  "source_block": 7,
+  "target_block": 8,
+  "channel": 41,
+  "bits": 4,
+  "offset": 0,
+  "n": 10000,
+  "conditions": [
+    "corrupt",
+    "norm1_other",
+    "norm1_all",
+    "attn_other",
+    "attn_all",
+    "norm2_other",
+    "norm2_all",
+    "mlp_other",
+    "mlp_all",
+    "norm1_and_norm2_other",
+    "attn_and_mlp_other",
+    "block8_other",
+    "block8_all"
+  ],
+  "elapsed_seconds": 496.2985751
+}

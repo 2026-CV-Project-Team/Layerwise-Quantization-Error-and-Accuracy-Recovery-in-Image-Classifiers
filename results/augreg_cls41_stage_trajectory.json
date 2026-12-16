@@ -1,0 +1,9 @@
+{
+  "model": "vit_tiny_patch16_224.augreg_in21k_ft_in1k",
+  "source_block": 7,
+  "source_channel": 41,
+  "bits": 4,
+  "offset": 0,
+  "n": 10000,
+  "elapsed_seconds": 132.5120989
+}

@@ -1,0 +1,12 @@
+model,calib_seed,condition,test_images,top1_pct,output_nmse
+vit_tiny_augreg,0,shared,10000,1.90,1.427823781967163
+vit_tiny_augreg,0,ranked_top1,10000,11.50,1.1405339241027832
+vit_tiny_augreg,0,cls41_allblocks,10000,11.70,1.1407358646392822
+vit_tiny_augreg,0,cls41_blocks7_10,10000,11.49,1.1579909324645996
+vit_tiny_augreg,0,cls_all,10000,27.42,0.8452324271202087
+vit_tiny_augreg,1,shared,10000,1.94,1.427958846092224
+vit_tiny_augreg,1,cls41_blocks7_10,10000,12.56,1.139703631401062
+vit_tiny_augreg,1,cls_all,10000,28.04,0.8295101523399353
+vit_tiny_augreg,2,shared,10000,2.03,1.4163676500320435
+vit_tiny_augreg,2,cls41_blocks7_10,10000,12.68,1.135575771331787
+vit_tiny_augreg,2,cls_all,10000,28.01,0.8329516649246216

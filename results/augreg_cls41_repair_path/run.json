@@ -1,0 +1,16 @@
+{
+  "model": "vit_tiny_patch16_224.augreg_in21k_ft_in1k",
+  "source_block": 7,
+  "source_channel": 41,
+  "bits": 4,
+  "calibration_ranges": "results\\augreg_all_cls_channels_by_block\\calibration_ranges.csv",
+  "offset": 0,
+  "n": 10000,
+  "repairs": [
+    "cls41",
+    "cls_other",
+    "all_cls",
+    "patch"
+  ],
+  "elapsed_seconds": 351.45929
+}

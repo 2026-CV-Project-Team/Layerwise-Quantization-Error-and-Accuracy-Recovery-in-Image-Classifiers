@@ -1,0 +1,51 @@
+{
+  "model": "vit_tiny_patch16_224.augreg_in21k_ft_in1k",
+  "block": 9,
+  "channel": 41,
+  "images": 500,
+  "corner_patch_indices": [
+    0,
+    13,
+    182,
+    195
+  ],
+  "center_patch_indices": [
+    90,
+    91,
+    104,
+    105
+  ],
+  "baseline": {
+    "top_corner_count": 500,
+    "top_center_count": 0,
+    "top_other_count": 0,
+    "median_max_abs": 547.2587890625,
+    "p90_max_abs": 569.4826599121094
+  },
+  "horizontal_flip": {
+    "top_corner_count": 500,
+    "top_center_count": 0,
+    "top_other_count": 0,
+    "median_max_abs": 547.2703857421875,
+    "p90_max_abs": 568.0585815429688
+  },
+  "position_swap": {
+    "top_corner_count": 0,
+    "top_center_count": 500,
+    "top_other_count": 0,
+    "median_max_abs": 464.12860107421875,
+    "p90_max_abs": 541.6590698242187
+  },
+  "corner_neutralized": {
+    "top_corner_count": 34,
+    "top_center_count": 9,
+    "top_other_count": 457,
+    "median_max_abs": 11.786754608154297,
+    "p90_max_abs": 66.9695625305176
+  },
+  "blank_gray": {
+    "top_patch": 0,
+    "top_is_corner": true,
+    "max_abs": 356.19110107421875
+  }
+}

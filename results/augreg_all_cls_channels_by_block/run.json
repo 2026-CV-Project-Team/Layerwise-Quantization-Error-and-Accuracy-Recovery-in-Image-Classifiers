@@ -1,0 +1,23 @@
+{
+  "model": "vit_tiny_patch16_224.augreg_in21k_ft_in1k",
+  "blocks": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11
+  ],
+  "screen_n": 500,
+  "test_n": 10000,
+  "calibration_seed": 0,
+  "bits": 4,
+  "top_per_block": 5,
+  "intervention": "one CLS channel per block, shared-range A4, other values FP32"
+}

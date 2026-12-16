@@ -1,0 +1,6 @@
+condition,test_images,baseline_top1_pct,condition_top1_pct,condition_minus_baseline_pp,bootstrap_95_lower_pp,bootstrap_95_upper_pp,baseline_wrong_condition_correct,baseline_correct_condition_wrong,prediction_changed
+zero,10000,75.19,62.74999999999999,-12.44,-13.26,-11.65,298,1542,2831
+calibration_mean,10000,75.19,75.22,0.03,-0.12,0.18,30,27,97
+shuffled,10000,75.19,75.11,-0.08,-0.26,0.09,34,42,133
+mean_minus_one,10000,75.19,75.25,0.06,-0.13024999999999992,0.26,53,47,186
+mean_plus_one,10000,75.19,75.27000000000001,0.08,-0.15,0.32,73,65,228
