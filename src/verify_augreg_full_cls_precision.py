@@ -107,6 +107,19 @@ def run(args) -> None:
     if args.range_mode == "channel_shared":
         model_bytes += sum((model.num_features - 1) * 8 for unit in units if unit.quant_act)
     chosen = policies(model.num_features)
+    if args.policy_file is not None:
+        supplied = json.loads(args.policy_file.read_text(encoding="utf-8"))
+        for name, entry in supplied.items():
+            if name in chosen or entry["mode"] != "mixed8":
+                raise ValueError(f"Invalid custom policy: {name}")
+            grouped = {}
+            for block, channel in entry["positions"]:
+                if not 0 <= block < 12 or not 0 <= channel < model.num_features:
+                    raise ValueError(f"Invalid position in {name}: {(block, channel)}")
+                grouped.setdefault(block, []).append(channel)
+            if any(len(set(channels)) != len(channels) for channels in grouped.values()):
+                raise ValueError(f"Duplicate position in {name}")
+            chosen[name] = {block: sorted(channels) for block, channels in grouped.items()}
     if args.policies:
         unknown = set(args.policies) - set(chosen)
         if unknown:
@@ -219,6 +232,8 @@ def main() -> None:
     parser.add_argument("--batch", type=int, default=64)
     parser.add_argument("--progress-every", type=int, default=512)
     parser.add_argument("--policies", nargs="+")
+    parser.add_argument("--policy-file", type=Path,
+                        help="JSON file of selected mixed8 block/channel positions")
     parser.add_argument("--out", type=Path, default=Path("results/augreg_full_cls_precision"))
     run(parser.parse_args())
 

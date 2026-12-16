@@ -93,6 +93,25 @@ def run(args) -> None:
     cfg = model.pretrained_cfg
     blocks, width = len(model.blocks), model.num_features
     options = policies(blocks, width)
+    if args.policy_file is not None:
+        supplied = json.loads(args.policy_file.read_text(encoding="utf-8"))
+        for name, entry in supplied.items():
+            if name in options:
+                raise ValueError(f"Policy name collides with a built-in policy: {name}")
+            mode = entry["mode"]
+            if mode not in ("all4", "all8", "single4", "mixed8", "fp32"):
+                raise ValueError(f"Invalid policy mode: {mode}")
+            if "positions" in entry:
+                positions = [tuple(pair) for pair in entry["positions"]]
+            else:
+                positions = [(int(block), channel)
+                             for block, channels in entry["blocks"].items()
+                             for channel in (range(width) if channels == "all" else channels)]
+            if (len(set(positions)) != len(positions)
+                    or any(not 0 <= block < blocks or not 0 <= channel < width
+                           for block, channel in positions)):
+                raise ValueError(f"Invalid or duplicate positions in {name}")
+            options[name] = {"mode": mode, "positions": positions}
     if args.policies:
         unknown = set(args.policies) - set(options)
         if unknown:
@@ -215,6 +234,8 @@ def main() -> None:
     parser.add_argument("--batch", type=int, default=64)
     parser.add_argument("--progress-every", type=int, default=512)
     parser.add_argument("--policies", nargs="+", help="Subset to evaluate; FP32 is always included")
+    parser.add_argument("--policy-file", type=Path,
+                        help="JSON mapping custom policy names to mode and positions/blocks")
     parser.add_argument("--out", type=Path, default=Path("results/augreg_cls_selective_precision"))
     run(parser.parse_args())
 

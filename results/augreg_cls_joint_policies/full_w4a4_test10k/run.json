@@ -1,0 +1,171 @@
+{
+  "model": "vit_tiny_patch16_224.augreg_in21k_ft_in1k",
+  "calib_seed": 0,
+  "calib_images": 2048,
+  "range_mode": "channel_shared",
+  "split": "test",
+  "offset": 0,
+  "n": 10000,
+  "conditions": {
+    "w4a4_shared": {},
+    "a8_b7to10_c41": {
+      "7": [
+        41
+      ],
+      "8": [
+        41
+      ],
+      "9": [
+        41
+      ],
+      "10": [
+        41
+      ]
+    },
+    "a8_all_cls": {
+      "0": "all",
+      "1": "all",
+      "2": "all",
+      "3": "all",
+      "4": "all",
+      "5": "all",
+      "6": "all",
+      "7": "all",
+      "8": "all",
+      "9": "all",
+      "10": "all",
+      "11": "all"
+    },
+    "joint_top4": {
+      "6": [
+        10,
+        115
+      ],
+      "7": [
+        41
+      ],
+      "8": [
+        41
+      ]
+    },
+    "joint_top12": {
+      "0": [
+        21,
+        53
+      ],
+      "1": [
+        6
+      ],
+      "2": [
+        41
+      ],
+      "3": [
+        6,
+        166
+      ],
+      "4": [
+        115
+      ],
+      "6": [
+        10,
+        115,
+        166
+      ],
+      "7": [
+        41
+      ],
+      "8": [
+        41
+      ]
+    },
+    "joint_error12": {
+      "7": [
+        41
+      ],
+      "8": [
+        41,
+        77
+      ],
+      "9": [
+        34,
+        41,
+        77
+      ],
+      "10": [
+        34,
+        39,
+        41,
+        77
+      ],
+      "11": [
+        34,
+        41
+      ]
+    },
+    "joint_c41_all12": {
+      "0": [
+        41
+      ],
+      "1": [
+        41
+      ],
+      "2": [
+        41
+      ],
+      "3": [
+        41
+      ],
+      "4": [
+        41
+      ],
+      "5": [
+        41
+      ],
+      "6": [
+        41
+      ],
+      "7": [
+        41
+      ],
+      "8": [
+        41
+      ],
+      "9": [
+        41
+      ],
+      "10": [
+        41
+      ],
+      "11": [
+        41
+      ]
+    },
+    "joint_error12_blockmatched": {
+      "7": [
+        39
+      ],
+      "8": [
+        52,
+        113
+      ],
+      "9": [
+        34,
+        53,
+        166
+      ],
+      "10": [
+        6,
+        77,
+        115,
+        166
+      ],
+      "11": [
+        34,
+        41
+      ]
+    }
+  },
+  "intervention": "full W4A4; selected CLS block-output values replaced with A8 from pre-A4 output using per-tensor A8 range",
+  "storage": "ideal packed model and unit-output estimates; runtime remains FP32 fake quantization",
+  "elapsed_seconds_after_calibration": 766.1362233
+}

@@ -1,0 +1,137 @@
+{
+  "model": "vit_tiny_patch16_224.augreg_in21k_ft_in1k",
+  "ranges": "results\\augreg_all_cls_channels_by_block\\calibration_ranges.csv",
+  "split": "test",
+  "offset": 0,
+  "n": 10000,
+  "bits": 4,
+  "policies": {
+    "fp32": {
+      "mode": "fp32",
+      "blocks": {}
+    },
+    "all_cls4": {
+      "mode": "all4",
+      "blocks": {}
+    },
+    "a8_b7to10_c41": {
+      "mode": "mixed8",
+      "blocks": {
+        "7": [
+          41
+        ],
+        "8": [
+          41
+        ],
+        "9": [
+          41
+        ],
+        "10": [
+          41
+        ]
+      }
+    },
+    "c41_b7": {
+      "mode": "mixed8",
+      "blocks": {
+        "7": [
+          41
+        ]
+      }
+    },
+    "c41_b8": {
+      "mode": "mixed8",
+      "blocks": {
+        "8": [
+          41
+        ]
+      }
+    },
+    "c41_b9": {
+      "mode": "mixed8",
+      "blocks": {
+        "9": [
+          41
+        ]
+      }
+    },
+    "c41_b10": {
+      "mode": "mixed8",
+      "blocks": {
+        "10": [
+          41
+        ]
+      }
+    },
+    "c41_b7_b8": {
+      "mode": "mixed8",
+      "blocks": {
+        "7": [
+          41
+        ],
+        "8": [
+          41
+        ]
+      }
+    },
+    "c41_b7_b9": {
+      "mode": "mixed8",
+      "blocks": {
+        "7": [
+          41
+        ],
+        "9": [
+          41
+        ]
+      }
+    },
+    "c41_b7_b10": {
+      "mode": "mixed8",
+      "blocks": {
+        "7": [
+          41
+        ],
+        "10": [
+          41
+        ]
+      }
+    },
+    "c41_b8_b9": {
+      "mode": "mixed8",
+      "blocks": {
+        "8": [
+          41
+        ],
+        "9": [
+          41
+        ]
+      }
+    },
+    "c41_b8_b10": {
+      "mode": "mixed8",
+      "blocks": {
+        "8": [
+          41
+        ],
+        "10": [
+          41
+        ]
+      }
+    },
+    "c41_b9_b10": {
+      "mode": "mixed8",
+      "blocks": {
+        "9": [
+          41
+        ],
+        "10": [
+          41
+        ]
+      }
+    }
+  },
+  "weights_and_patch_tokens": "FP32",
+  "runtime": "fake quantization, tensors FP32",
+  "storage": "ideal packed CLS block-output bit volume per image; excludes quantizer metadata and patch activations",
+  "elapsed_seconds": 1191.6857169999998
+}
