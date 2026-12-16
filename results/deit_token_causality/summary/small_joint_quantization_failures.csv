@@ -1,0 +1,15 @@
+job,model,bit,seed,split,images,joint,all_individually_correct,failed_only_when_joint,failure_pct_among_individually_correct,bootstrap_lo_pct,bootstrap_hi_pct
+augreg_scope_holdout_s0,vit_tiny,6,0,test,512,quantize_early_middle,0,0,,,
+augreg_scope_holdout_s0,vit_tiny,6,0,test,512,quantize_encoder,0,0,,,
+augreg_scope_holdout_s1,vit_tiny,6,1,test,512,quantize_early_middle,0,0,,,
+augreg_scope_holdout_s1,vit_tiny,6,1,test,512,quantize_encoder,0,0,,,
+small_scope_smoke,deit_small,5,0,rank,32,quantize_early_middle,5,4,80.0,40.0,100.0
+small_scope_smoke,deit_small,5,0,rank,32,quantize_encoder,0,0,,,
+policy_small_scope_w5a5_s0,deit_small,5,0,rank,2000,quantize_early_middle,160,149,93.125,88.75,96.875
+policy_small_scope_w5a5_s0,deit_small,5,0,rank,2000,quantize_encoder,1,1,100.0,100.0,100.0
+policy_small_scope_w5a5_s1,deit_small,5,1,rank,2000,quantize_early_middle,158,142,89.87341772151899,84.81012658227849,94.30379746835443
+policy_small_scope_w5a5_s1,deit_small,5,1,rank,2000,quantize_encoder,0,0,,,
+policy_small_scope_w6a6_s0,deit_small,6,0,rank,2000,quantize_early_middle,1123,645,57.43544078361532,54.58593054318789,60.3739982190561
+policy_small_scope_w6a6_s0,deit_small,6,0,rank,2000,quantize_encoder,691,687,99.42112879884226,98.84225759768451,99.85528219971056
+policy_small_scope_w6a6_s1,deit_small,6,1,rank,2000,quantize_early_middle,1096,547,49.908759124087595,46.98905109489051,52.82846715328467
+policy_small_scope_w6a6_s1,deit_small,6,1,rank,2000,quantize_encoder,662,661,99.8489425981873,99.54682779456193,100.0
