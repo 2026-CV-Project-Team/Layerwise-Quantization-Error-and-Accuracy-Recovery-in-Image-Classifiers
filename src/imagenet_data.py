@@ -216,6 +216,8 @@ def load_split(model: str, split: str) -> tuple[torch.Tensor, torch.Tensor]:
     """
     if split == "calib":
         split = calib_tag()
+    if model not in PREP:
+        model = "deit_tiny"  # 다른 ViT 체크포인트는 전처리가 DeiT-Tiny와 같아서 같은 배열을 쓴다(imagenet_models.VITS)
     x = np.load(CACHE / f"{model}_{split}_x.npy", mmap_mode="r")
     y = np.load(CACHE / f"{split}_y.npy")
     return torch.from_numpy(x), torch.from_numpy(y)
