@@ -1,0 +1,94 @@
+{
+  "model": "vit_small_patch16_224.augreg_in21k_ft_in1k",
+  "ranges": "results\\vit_cross_joint\\small_calibration\\calibration_ranges.csv",
+  "split": "test",
+  "offset": 5000,
+  "n": 5000,
+  "bits": 4,
+  "policies": {
+    "fp32": {
+      "mode": "fp32",
+      "blocks": {}
+    },
+    "all_cls4": {
+      "mode": "all4",
+      "blocks": {}
+    },
+    "b6_c202_a8": {
+      "mode": "mixed8",
+      "blocks": {
+        "6": [
+          202
+        ]
+      }
+    },
+    "b5_c202_a8": {
+      "mode": "mixed8",
+      "blocks": {
+        "5": [
+          202
+        ]
+      }
+    },
+    "b5_b6_c202_a8": {
+      "mode": "mixed8",
+      "blocks": {
+        "5": [
+          202
+        ],
+        "6": [
+          202
+        ]
+      }
+    },
+    "b5_b7_c202_a8": {
+      "mode": "mixed8",
+      "blocks": {
+        "5": [
+          202
+        ],
+        "7": [
+          202
+        ]
+      }
+    },
+    "b5_b8_c202_a8": {
+      "mode": "mixed8",
+      "blocks": {
+        "5": [
+          202
+        ],
+        "8": [
+          202
+        ]
+      }
+    },
+    "b5_b9_c202_a8": {
+      "mode": "mixed8",
+      "blocks": {
+        "5": [
+          202
+        ],
+        "9": [
+          202
+        ]
+      }
+    },
+    "b5_b10_c202_a8": {
+      "mode": "mixed8",
+      "blocks": {
+        "5": [
+          202
+        ],
+        "10": [
+          202
+        ]
+      }
+    }
+  },
+  "weights_and_patch_tokens": "FP32",
+  "runtime": "fake quantization, tensors FP32",
+  "storage": "ideal packed CLS block-output bit volume per image; excludes quantizer metadata and patch activations",
+  "saved_per_image_predictions": true,
+  "elapsed_seconds": 143.07149590000336
+}

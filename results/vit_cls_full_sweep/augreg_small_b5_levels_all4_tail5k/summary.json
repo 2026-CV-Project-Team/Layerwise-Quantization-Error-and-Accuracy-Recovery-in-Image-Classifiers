@@ -1,0 +1,22 @@
+{
+  "model": "vit_small_patch16_224.augreg_in21k_ft_in1k",
+  "block": 5,
+  "channel": 202,
+  "split": "test",
+  "offset": 5000,
+  "images": 5000,
+  "background_all4": true,
+  "shared_min": -84.30174255371094,
+  "shared_max": 4.322954177856445,
+  "a4_step": 5.908313274383545,
+  "a8_step": 0.34754782915115356,
+  "mean_abs_error_a4": 1.9325269545555115,
+  "mean_abs_error_a8": 0.08757267045974731,
+  "fraction_a8_closer": 0.9992,
+  "fraction_a4_a8_same": 0.0008,
+  "a4_levels": [
+    -11.81662654876709,
+    -5.908313274383545
+  ],
+  "a8_level_count": 18
+}
