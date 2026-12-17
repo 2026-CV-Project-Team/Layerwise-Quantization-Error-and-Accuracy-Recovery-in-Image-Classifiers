@@ -1,0 +1,17 @@
+policy,split,images,top1_pct,drop_from_fp32_pp,correct_to_wrong,wrong_to_correct,prediction_changed,cls_a4_positions,cls_a8_positions,cls_fp32_positions,cls_packed_bits_per_image,cls_packed_bytes_per_image,model_weight_bytes_fp32
+fp32,rank,500,81.2,0.0,0,0,0,0,0,4608,147456,18432,88202656
+all_cls4,rank,500,76.2,5.0,44,19,93,4608,0,0,18432,2304,88202656
+all_cls8,rank,500,81.6,-0.4,0,2,5,0,4608,0,36864,4608,88202656
+cross_top4,rank,500,76.4,4.8,41,17,83,4604,4,0,18448,2306,88202656
+cross_random4_blockmatched,rank,500,75.8,5.4,37,10,74,4604,4,0,18448,2306,88202656
+cross_top12,rank,500,78.8,2.4,33,21,77,4596,12,0,18480,2310,88202656
+cross_perblock1,rank,500,76.2,5.0,40,15,79,4596,12,0,18480,2310,88202656
+cross_range12,rank,500,77.4,3.8,35,16,77,4596,12,0,18480,2310,88202656
+cross_random12_blockmatched,rank,500,74.4,6.8,48,14,83,4596,12,0,18480,2310,88202656
+cross_top48,rank,500,78.4,2.8,27,13,63,4560,48,0,18624,2328,88202656
+cross_perblock4,rank,500,76.8,4.4,35,13,73,4560,48,0,18624,2328,88202656
+cross_random48_blockmatched,rank,500,76.6,4.6,41,18,92,4560,48,0,18624,2328,88202656
+cross_anchor,rank,500,79.0,2.2,28,17,74,4604,4,0,18448,2306,88202656
+cross_early4_all,rank,500,77.2,4.0,32,12,75,3072,1536,0,24576,3072,88202656
+cross_late4_all,rank,500,79.8,1.4,14,7,39,3072,1536,0,24576,3072,88202656
+cross_late6_all,rank,500,80.6,0.6,9,6,25,2304,2304,0,27648,3456,88202656

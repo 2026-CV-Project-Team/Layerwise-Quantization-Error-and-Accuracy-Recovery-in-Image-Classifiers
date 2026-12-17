@@ -1,0 +1,40 @@
+{
+  "model": "deit_tiny_patch16_224",
+  "ranges": "results\\deit_tiny_all_cls_channels_by_block\\calibration_ranges.csv",
+  "split": "test",
+  "offset": 0,
+  "n": 10000,
+  "bits": 4,
+  "policies": {
+    "fp32": {
+      "mode": "fp32",
+      "blocks": {}
+    },
+    "all_cls4": {
+      "mode": "all4",
+      "blocks": {}
+    },
+    "cross_c41_b7to10": {
+      "mode": "mixed8",
+      "blocks": {
+        "7": [
+          41
+        ],
+        "8": [
+          41
+        ],
+        "9": [
+          41
+        ],
+        "10": [
+          41
+        ]
+      }
+    }
+  },
+  "weights_and_patch_tokens": "FP32",
+  "runtime": "fake quantization, tensors FP32",
+  "storage": "ideal packed CLS block-output bit volume per image; excludes quantizer metadata and patch activations",
+  "saved_per_image_predictions": true,
+  "elapsed_seconds": 634.9805366999999
+}

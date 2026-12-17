@@ -184,7 +184,9 @@ def run(args):
     model = timm.create_model(args.model, pretrained=True).eval().to(device)
     cfg = model.pretrained_cfg
     args.out.mkdir(parents=True, exist_ok=True)
-    range_path = args.out / "calibration_ranges.csv"
+    range_path = args.ranges or args.out / "calibration_ranges.csv"
+    if args.ranges is not None and not range_path.exists():
+        raise FileNotFoundError(range_path)
     if range_path.exists():
         ranges = load_ranges(range_path, len(model.blocks), model.num_features, device)
     else:
@@ -197,7 +199,11 @@ def run(args):
     if any(b < 0 or b >= len(model.blocks) for b in blocks):
         raise ValueError("Invalid block index")
     rank_images, rank_labels = load_split("deit_tiny", "rank")
-    all_channels = {b: list(range(model.num_features)) for b in blocks}
+    screen_channels = (list(range(model.num_features)) if args.screen_channels is None
+                       else sorted(set(args.screen_channels)))
+    if any(channel < 0 or channel >= model.num_features for channel in screen_channels):
+        raise ValueError("Invalid screen channel")
+    all_channels = {b: screen_channels for b in blocks}
     evaluate(model, rank_images[:args.screen_n], rank_labels[:args.screen_n],
              ranges, all_channels, device, cfg, args, "rank")
     rank = pd.read_csv(args.out / "rank_summary.csv")
@@ -212,6 +218,7 @@ def run(args):
                  ranges, selected, device, cfg, args, "test")
     (args.out / "run.json").write_text(json.dumps({
         "model": args.model, "blocks": blocks, "screen_n": args.screen_n,
+        "ranges": str(range_path), "screen_channels": screen_channels,
         "test_n": args.test_n, "calibration_seed": args.calib_seed,
         "bits": 4, "top_per_block": args.top,
         "anchor_channel": args.anchor_channel,
@@ -222,7 +229,11 @@ def run(args):
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--model", default=MODEL)
+    p.add_argument("--ranges", type=Path,
+                   help="Existing per-channel calibration table")
     p.add_argument("--blocks", nargs="+", type=int, default=list(range(12)))
+    p.add_argument("--screen-channels", nargs="+", type=int,
+                   help="Only screen these channels in each selected block")
     p.add_argument("--screen-n", type=int, default=500)
     p.add_argument("--test-n", type=int, default=10000)
     p.add_argument("--calib-seed", type=int, default=0)

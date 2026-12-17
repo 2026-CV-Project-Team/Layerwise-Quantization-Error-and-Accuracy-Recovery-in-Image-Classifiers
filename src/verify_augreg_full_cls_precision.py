@@ -31,17 +31,17 @@ MODEL = "vit_tiny_patch16_224.augreg_in21k_ft_in1k"
 
 
 def policies(width: int) -> dict[str, dict[int, list[int]]]:
-    if width != 192:
-        raise ValueError("Expected 192 CLS channels")
-    return {
+    result = {
         "w4a4_shared": {},
-        "a8_b7to10_c41": {b: [41] for b in range(7, 11)},
-        "a8_b0to3_c41": {b: [41] for b in range(4)},
         "a8_b7to10_all": {b: list(range(width)) for b in range(7, 11)},
         "a8_b6to11_all": {b: list(range(width)) for b in range(6, 12)},
         "a8_b0to3_all": {b: list(range(width)) for b in range(4)},
         "a8_all_cls": {b: list(range(width)) for b in range(12)},
     }
+    if width > 41:
+        result["a8_b7to10_c41"] = {b: [41] for b in range(7, 11)}
+        result["a8_b0to3_c41"] = {b: [41] for b in range(4)}
+    return result
 
 
 def write_csv(path: Path, rows: list[dict]) -> None:
@@ -56,7 +56,7 @@ def write_csv(path: Path, rows: list[dict]) -> None:
 @torch.inference_mode()
 def run(args) -> None:
     device = pick_device()
-    model = timm.create_model(MODEL, pretrained=True).eval().to(device)
+    model = timm.create_model(args.model, pretrained=True).eval().to(device)
     cfg = model.pretrained_cfg
     units = deit_units(model)
     q = UnitQuantizer(model, units)
@@ -64,7 +64,7 @@ def run(args) -> None:
     calib, _ = load_split("deit_tiny", "calib")
     if args.calibration_cache.exists():
         cached = json.loads(args.calibration_cache.read_text(encoding="utf-8"))
-        if (cached["model"] != MODEL or cached["seed"] != args.calib_seed
+        if (cached["model"] != args.model or cached["seed"] != args.calib_seed
                 or cached["images"] != len(calib)
                 or cached.get("range_mode", "tensor") != args.range_mode):
             raise ValueError("Calibration cache belongs to another run")
@@ -99,7 +99,7 @@ def run(args) -> None:
                 ranges[b + 1] = torch.stack([low[b], high[b]]).reshape(2, 1, 1, -1)
             q.set_ranges(ranges)
         args.calibration_cache.parent.mkdir(parents=True, exist_ok=True)
-        args.calibration_cache.write_text(json.dumps({"model": MODEL,
+        args.calibration_cache.write_text(json.dumps({"model": args.model,
             "seed": args.calib_seed, "images": len(calib), "range_mode": args.range_mode,
             "ranges": [bounds.tolist() for bounds in ranges]},
             separators=(",", ":")), encoding="utf-8")
@@ -202,7 +202,7 @@ def run(args) -> None:
                      "cls_packed_bytes_per_image": (bits + 7) // 8,
                      "all_quantized_unit_output_bytes_per_image": (activation_bits + 7) // 8})
     write_csv(args.out / "summary.csv", rows)
-    (args.out / "run.json").write_text(json.dumps({"model": MODEL,
+    (args.out / "run.json").write_text(json.dumps({"model": args.model,
         "calib_seed": args.calib_seed, "calib_images": len(calib),
         "range_mode": args.range_mode,
         "split": args.split, "offset": args.offset, "n": args.n,
@@ -218,6 +218,7 @@ def run(args) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--model", default=MODEL)
     parser.add_argument("--calib-seed", type=int, default=0)
     parser.add_argument("--calib-batch", type=int, default=128)
     parser.add_argument("--range-mode", choices=["tensor", "channel_shared"],

@@ -1,0 +1,184 @@
+{
+  "model": "deit_small_patch16_224",
+  "ranges": "results\\vit_cross_joint\\deit_small_calibration\\calibration_ranges.csv",
+  "split": "test",
+  "offset": 0,
+  "n": 5000,
+  "bits": 4,
+  "policies": {
+    "fp32": {
+      "mode": "fp32",
+      "blocks": {}
+    },
+    "all_cls4": {
+      "mode": "all4",
+      "blocks": {}
+    },
+    "all_cls8": {
+      "mode": "all8",
+      "blocks": {}
+    },
+    "cross_top4": {
+      "mode": "mixed8",
+      "blocks": {
+        "4": [
+          2
+        ],
+        "5": [
+          256
+        ],
+        "6": [
+          256,
+          331
+        ]
+      }
+    },
+    "cross_top12": {
+      "mode": "mixed8",
+      "blocks": {
+        "0": [
+          10,
+          337
+        ],
+        "1": [
+          331
+        ],
+        "4": [
+          2,
+          10
+        ],
+        "5": [
+          2,
+          10,
+          202,
+          256,
+          331
+        ],
+        "6": [
+          256,
+          331
+        ]
+      }
+    },
+    "cross_random12_blockmatched": {
+      "mode": "mixed8",
+      "blocks": {
+        "0": [
+          68,
+          337
+        ],
+        "1": [
+          41
+        ],
+        "4": [
+          41,
+          256
+        ],
+        "5": [
+          10,
+          68,
+          331,
+          337,
+          365
+        ],
+        "6": [
+          312,
+          365
+        ]
+      }
+    },
+    "cross_anchor": {
+      "mode": "mixed8",
+      "blocks": {
+        "5": [
+          256
+        ],
+        "6": [
+          256
+        ],
+        "7": [
+          256
+        ],
+        "8": [
+          256
+        ]
+      }
+    },
+    "cross_early4_all": {
+      "mode": "mixed8",
+      "blocks": {
+        "0": "all",
+        "1": "all",
+        "2": "all",
+        "3": "all"
+      }
+    },
+    "cross_late4_all": {
+      "mode": "mixed8",
+      "blocks": {
+        "8": "all",
+        "9": "all",
+        "10": "all",
+        "11": "all"
+      }
+    },
+    "cross_control4_same_blocks": {
+      "mode": "mixed8",
+      "blocks": {
+        "4": [
+          41
+        ],
+        "5": [
+          68
+        ],
+        "6": [
+          202,
+          10
+        ]
+      }
+    },
+    "c256_b5b6": {
+      "mode": "mixed8",
+      "blocks": {
+        "5": [
+          256
+        ],
+        "6": [
+          256
+        ]
+      }
+    },
+    "c256_b7b8": {
+      "mode": "mixed8",
+      "blocks": {
+        "7": [
+          256
+        ],
+        "8": [
+          256
+        ]
+      }
+    },
+    "c256_b5": {
+      "mode": "mixed8",
+      "blocks": {
+        "5": [
+          256
+        ]
+      }
+    },
+    "c256_b6": {
+      "mode": "mixed8",
+      "blocks": {
+        "6": [
+          256
+        ]
+      }
+    }
+  },
+  "weights_and_patch_tokens": "FP32",
+  "runtime": "fake quantization, tensors FP32",
+  "storage": "ideal packed CLS block-output bit volume per image; excludes quantizer metadata and patch activations",
+  "saved_per_image_predictions": true,
+  "elapsed_seconds": 2793.1756516
+}

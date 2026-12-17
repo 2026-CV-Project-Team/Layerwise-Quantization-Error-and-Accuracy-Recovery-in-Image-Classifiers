@@ -25,18 +25,20 @@ from .quant.quantizer import act_qparams, fake_quant_act
 
 
 def policies(blocks: int, width: int) -> dict[str, dict]:
-    if blocks != 12 or width != 192:
-        raise ValueError("Predefined controls require 12 blocks and 192 channels")
-    return {
+    result = {
         "fp32": {"mode": "fp32", "positions": []},
         "all_cls4": {"mode": "all4", "positions": []},
+        "all_cls8": {"mode": "all8", "positions": []},
+    }
+    if blocks != 12 or width != 192:
+        return result
+    result.update({
         "quantize_b7_c41_only": {"mode": "single4", "positions": [(7, 41)]},
         "restore_b7_c41": {"mode": "all4", "positions": [(7, 41)]},
         "restore_b7to10_c41": {"mode": "all4", "positions": [(b, 41) for b in range(7, 11)]},
         "restore_b0to3_c41": {"mode": "all4", "positions": [(b, 41) for b in range(4)]},
         "restore_b7to10_c34": {"mode": "all4", "positions": [(b, 34) for b in range(7, 11)]},
         "restore_b7_all_channels": {"mode": "all4", "positions": [(7, c) for c in range(width)]},
-        "all_cls8": {"mode": "all8", "positions": []},
         "a8_b7to10_c41": {"mode": "mixed8", "positions": [(b, 41) for b in range(7, 11)]},
         "a8_b7to10_all": {"mode": "mixed8", "positions": [(b, c) for b in range(7, 11) for c in range(width)]},
         "a8_b0to3_all": {"mode": "mixed8", "positions": [(b, c) for b in range(4) for c in range(width)]},
@@ -44,7 +46,8 @@ def policies(blocks: int, width: int) -> dict[str, dict]:
         "a8_b6to11_all": {"mode": "mixed8", "positions": [(b, c) for b in range(6, 12) for c in range(width)]},
         "a8_b5to11_all": {"mode": "mixed8", "positions": [(b, c) for b in range(5, 12) for c in range(width)]},
         "a8_b4to11_all": {"mode": "mixed8", "positions": [(b, c) for b in range(4, 12) for c in range(width)]},
-    }
+    })
+    return result
 
 
 def storage(policy: dict, blocks: int, width: int, model_weight_bytes: int) -> dict:
@@ -136,6 +139,8 @@ def run(args) -> None:
     progress_path = args.out / "progress.json"
     stats = {name: {"correct": 0, "c2w": 0, "w2c": 0, "changed": 0}
              for name in options}
+    predictions = {name: [] for name in options} if args.save_predictions else None
+    all_labels = [] if args.save_predictions else None
     processed = 0
     if progress_path.exists():
         record = json.loads(progress_path.read_text(encoding="utf-8"))
@@ -144,6 +149,12 @@ def run(args) -> None:
                 or set(record["stats"]) != set(options)):
             raise ValueError("Progress snapshot belongs to another run")
         processed, stats = record["processed"], record["stats"]
+        if args.save_predictions:
+            if "predictions" not in record or "labels" not in record:
+                raise ValueError("Progress snapshot lacks per-image predictions")
+            predictions, all_labels = record["predictions"], record["labels"]
+            if any(len(values) != processed for values in predictions.values()) or len(all_labels) != processed:
+                raise ValueError("Per-image progress length does not match processed count")
     weights = sum(parameter.numel() * parameter.element_size()
                   for parameter in model.parameters())
     started = time.perf_counter()
@@ -151,6 +162,8 @@ def run(args) -> None:
         end = min(start + args.batch, len(images))
         x = prep(images[start:end], device, cfg)
         label = labels[start:end].to(device)
+        if args.save_predictions:
+            all_labels.extend(label.cpu().tolist())
         baseline_logits = model(x)
         baseline_pred = baseline_logits.argmax(1)
         baseline_ok = baseline_pred.eq(label)
@@ -195,9 +208,14 @@ def run(args) -> None:
             row["c2w"] += int((baseline_ok & ~correct).sum())
             row["w2c"] += int((~baseline_ok & correct).sum())
             row["changed"] += int((prediction != baseline_pred).sum())
+            if args.save_predictions:
+                predictions[name].extend(prediction.cpu().tolist())
         if end % args.progress_every == 0 or end == len(images):
             record = {"model": args.model, "split": args.split, "offset": args.offset,
                       "n": args.n, "processed": end, "stats": stats}
+            if args.save_predictions:
+                record["predictions"] = predictions
+                record["labels"] = all_labels
             temporary = progress_path.with_suffix(".tmp")
             temporary.write_text(json.dumps(record), encoding="utf-8")
             temporary.replace(progress_path)
@@ -213,12 +231,18 @@ def run(args) -> None:
                      "prediction_changed": row["changed"],
                      **storage(policy, blocks, width, weights)})
     write_csv(args.out / "summary.csv", rows)
+    if args.save_predictions:
+        write_csv(args.out / "per_image_predictions.csv", [
+            {"image_index": args.offset + index, "label": all_labels[index],
+             **{name: values[index] for name, values in predictions.items()}}
+            for index in range(len(images))])
     (args.out / "run.json").write_text(json.dumps({"model": args.model,
         "ranges": str(args.ranges), "split": args.split, "offset": args.offset,
         "n": args.n, "bits": 4,
         "policies": {name: compact_policy(policy, width) for name, policy in options.items()},
         "weights_and_patch_tokens": "FP32", "runtime": "fake quantization, tensors FP32",
         "storage": "ideal packed CLS block-output bit volume per image; excludes quantizer metadata and patch activations",
+        "saved_per_image_predictions": args.save_predictions,
         "elapsed_seconds": time.perf_counter() - started}, indent=2), encoding="utf-8")
     print(pd.DataFrame(rows)[["policy", "top1_pct", "cls_packed_bytes_per_image"]].to_string(index=False), flush=True)
 
@@ -233,6 +257,8 @@ def main() -> None:
     parser.add_argument("--n", type=int, default=10000)
     parser.add_argument("--batch", type=int, default=64)
     parser.add_argument("--progress-every", type=int, default=512)
+    parser.add_argument("--save-predictions", action="store_true",
+                        help="Write each evaluated image's label and policy predictions")
     parser.add_argument("--policies", nargs="+", help="Subset to evaluate; FP32 is always included")
     parser.add_argument("--policy-file", type=Path,
                         help="JSON mapping custom policy names to mode and positions/blocks")

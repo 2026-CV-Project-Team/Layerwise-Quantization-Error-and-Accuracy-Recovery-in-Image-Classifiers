@@ -1,0 +1,25 @@
+{
+  "grid": "results\\vit_cross_joint\\deit_small_restore_grid_rank500_top10\\summary.csv",
+  "ranges": "results\\vit_cross_joint\\deit_small_calibration\\calibration_ranges.csv",
+  "candidate_channels": [
+    2,
+    10,
+    41,
+    68,
+    202,
+    256,
+    312,
+    331,
+    337,
+    365
+  ],
+  "anchor_channel": 256,
+  "anchor_blocks": [
+    5,
+    6,
+    7,
+    8
+  ],
+  "random_seed": 2026,
+  "test_images_used_for_selection": false
+}

@@ -1,0 +1,7 @@
+policy,split,images,top1_pct,estimated_model_bytes_w4a4,cls_a8_positions,cls_packed_bytes_per_image,all_quantized_unit_output_bytes_per_image
+w4a4_shared,test,5000,57.88,11720028,0,2304,491520
+a8_all_cls,test,5000,67.64,11756892,4608,4608,493824
+c256_b7to10,test,5000,58.1,11720060,4,2306,491522
+early4_all,test,5000,59.52,11732316,1536,3072,492288
+late4_all,test,5000,62.44,11732316,1536,3072,492288
+late6_all,test,5000,65.34,11738460,2304,3456,492672

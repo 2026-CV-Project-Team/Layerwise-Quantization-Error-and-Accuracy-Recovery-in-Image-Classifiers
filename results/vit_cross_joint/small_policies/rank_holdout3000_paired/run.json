@@ -1,0 +1,91 @@
+{
+  "model": "vit_small_patch16_224.augreg_in21k_ft_in1k",
+  "ranges": "results\\vit_cross_joint\\small_calibration\\calibration_ranges.csv",
+  "split": "rank",
+  "offset": 2000,
+  "n": 3000,
+  "bits": 4,
+  "policies": {
+    "fp32": {
+      "mode": "fp32",
+      "blocks": {}
+    },
+    "all_cls4": {
+      "mode": "all4",
+      "blocks": {}
+    },
+    "cross_anchor": {
+      "mode": "mixed8",
+      "blocks": {
+        "6": [
+          202
+        ],
+        "8": [
+          202
+        ],
+        "9": [
+          202
+        ],
+        "10": [
+          202
+        ]
+      }
+    },
+    "cross_c41_same_blocks": {
+      "mode": "mixed8",
+      "blocks": {
+        "6": [
+          41
+        ],
+        "8": [
+          41
+        ],
+        "9": [
+          41
+        ],
+        "10": [
+          41
+        ]
+      }
+    },
+    "cross_random_same_blocks": {
+      "mode": "mixed8",
+      "blocks": {
+        "6": [
+          10
+        ],
+        "8": [
+          324
+        ],
+        "9": [
+          245
+        ],
+        "10": [
+          68
+        ]
+      }
+    },
+    "cross_c41_b7to10": {
+      "mode": "mixed8",
+      "blocks": {
+        "7": [
+          41
+        ],
+        "8": [
+          41
+        ],
+        "9": [
+          41
+        ],
+        "10": [
+          41
+        ]
+      }
+    }
+  },
+  "weights_and_patch_tokens": "FP32",
+  "runtime": "fake quantization, tensors FP32",
+  "storage": "ideal packed CLS block-output bit volume per image; excludes quantizer metadata and patch activations",
+  "saved_per_image_predictions": true,
+  "elapsed_seconds": 1017.5972178999999
+}

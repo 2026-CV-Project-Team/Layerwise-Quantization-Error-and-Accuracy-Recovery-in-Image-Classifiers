@@ -1,0 +1,28 @@
+{
+  "model": "deit_small_patch16_224",
+  "blocks": [
+    6,
+    7,
+    8,
+    9,
+    10,
+    11
+  ],
+  "screen_n": 1000,
+  "ranges": "results\\vit_cross_joint\\deit_small_calibration\\calibration_ranges.csv",
+  "screen_channels": [
+    10,
+    41,
+    68,
+    202,
+    245,
+    256,
+    324
+  ],
+  "test_n": 0,
+  "calibration_seed": 0,
+  "bits": 4,
+  "top_per_block": 1,
+  "anchor_channel": null,
+  "intervention": "one CLS channel per block, shared-range A4, other values FP32"
+}

@@ -1,0 +1,8 @@
+policy,split,images,top1_pct,estimated_model_bytes_w4a4,cls_a8_positions,cls_packed_bytes_per_image,all_quantized_unit_output_bytes_per_image
+w4a4_shared,test,10000,33.41,3209820,0,1152,245760
+a8_all_cls,test,10000,44.17,3228252,2304,2304,246912
+cross_top4,test,10000,33.33,3209852,4,1154,245762
+cross_anchor,test,10000,33.26,3209852,4,1154,245762
+cross_early4_all,test,10000,33.56,3215964,768,1536,246144
+cross_late4_all,test,10000,40.59,3215964,768,1536,246144
+cross_late6_all,test,10000,42.29,3219036,1152,1728,246336

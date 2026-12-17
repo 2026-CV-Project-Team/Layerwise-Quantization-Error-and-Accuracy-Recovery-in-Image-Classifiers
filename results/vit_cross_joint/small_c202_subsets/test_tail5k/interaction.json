@@ -1,0 +1,24 @@
+{
+  "images": 5000,
+  "baseline": "all_cls4",
+  "joint": "subset_b6_8_9_10_c202",
+  "singles": [
+    "subset_b6_c202",
+    "subset_b8_c202",
+    "subset_b9_c202",
+    "subset_b10_c202"
+  ],
+  "baseline_top1_pct": 76.06,
+  "joint_top1_pct": 78.52,
+  "single_top1_pct": {
+    "subset_b6_c202": 76.75999999999999,
+    "subset_b8_c202": 76.1,
+    "subset_b9_c202": 77.52,
+    "subset_b10_c202": 76.1
+  },
+  "joint_minus_additive_pp": 0.22,
+  "joint_minus_additive_95pct_normal_ci_pp": [
+    -1.4110790100603379,
+    1.8510790100603378
+  ]
+}

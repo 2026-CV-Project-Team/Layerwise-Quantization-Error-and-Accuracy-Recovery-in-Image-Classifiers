@@ -53,7 +53,7 @@ def save_progress(path: Path, split: str, n: int, processed: int,
 @torch.inference_mode()
 def run(args):
     device = pick_device()
-    model = timm.create_model(MODEL, pretrained=True).eval().to(device)
+    model = timm.create_model(args.model, pretrained=True).eval().to(device)
     cfg = model.pretrained_cfg
     blocks, width = len(model.blocks), model.num_features
     table = pd.read_csv(args.ranges).sort_values(["block", "channel"])
@@ -148,7 +148,7 @@ def run(args):
                          "wrong_to_correct": int(stats["w2c"][b, c]),
                          "prediction_changed": int(stats["changed"][b, c])})
     pd.DataFrame(rows).to_csv(args.out / "summary.csv", index=False)
-    (args.out / "run.json").write_text(json.dumps({"model": MODEL,
+    (args.out / "run.json").write_text(json.dumps({"model": args.model,
         "split": args.split, "images": len(images), "bits_background": 4,
         "bits_restored": 8, "positions": blocks * len(channels),
         "candidate_channels": channels,
@@ -161,6 +161,7 @@ def run(args):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--model", default=MODEL)
     parser.add_argument("--ranges", type=Path,
                         default=Path("results/augreg_all_cls_channels_by_block/calibration_ranges.csv"))
     parser.add_argument("--split", choices=["rank", "test"], default="rank")

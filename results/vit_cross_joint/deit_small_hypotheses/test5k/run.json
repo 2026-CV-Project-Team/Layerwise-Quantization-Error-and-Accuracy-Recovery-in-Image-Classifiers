@@ -1,0 +1,124 @@
+{
+  "model": "deit_small_patch16_224",
+  "ranges": "results\\vit_cross_joint\\deit_small_calibration\\calibration_ranges.csv",
+  "split": "test",
+  "offset": 0,
+  "n": 5000,
+  "bits": 4,
+  "policies": {
+    "fp32": {
+      "mode": "fp32",
+      "blocks": {}
+    },
+    "all_cls4": {
+      "mode": "all4",
+      "blocks": {}
+    },
+    "all_cls8": {
+      "mode": "all8",
+      "blocks": {}
+    },
+    "c256_b7to10": {
+      "mode": "mixed8",
+      "blocks": {
+        "7": [
+          256
+        ],
+        "8": [
+          256
+        ],
+        "9": [
+          256
+        ],
+        "10": [
+          256
+        ]
+      }
+    },
+    "c41_b7to10": {
+      "mode": "mixed8",
+      "blocks": {
+        "7": [
+          41
+        ],
+        "8": [
+          41
+        ],
+        "9": [
+          41
+        ],
+        "10": [
+          41
+        ]
+      }
+    },
+    "c202_b7to10": {
+      "mode": "mixed8",
+      "blocks": {
+        "7": [
+          202
+        ],
+        "8": [
+          202
+        ],
+        "9": [
+          202
+        ],
+        "10": [
+          202
+        ]
+      }
+    },
+    "random_b7to10": {
+      "mode": "mixed8",
+      "blocks": {
+        "7": [
+          10
+        ],
+        "8": [
+          324
+        ],
+        "9": [
+          245
+        ],
+        "10": [
+          68
+        ]
+      }
+    },
+    "early4_all": {
+      "mode": "mixed8",
+      "blocks": {
+        "0": "all",
+        "1": "all",
+        "2": "all",
+        "3": "all"
+      }
+    },
+    "late4_all": {
+      "mode": "mixed8",
+      "blocks": {
+        "8": "all",
+        "9": "all",
+        "10": "all",
+        "11": "all"
+      }
+    },
+    "late6_all": {
+      "mode": "mixed8",
+      "blocks": {
+        "6": "all",
+        "7": "all",
+        "8": "all",
+        "9": "all",
+        "10": "all",
+        "11": "all"
+      }
+    }
+  },
+  "weights_and_patch_tokens": "FP32",
+  "runtime": "fake quantization, tensors FP32",
+  "storage": "ideal packed CLS block-output bit volume per image; excludes quantizer metadata and patch activations",
+  "saved_per_image_predictions": false,
+  "elapsed_seconds": 2699.0375506
+}
