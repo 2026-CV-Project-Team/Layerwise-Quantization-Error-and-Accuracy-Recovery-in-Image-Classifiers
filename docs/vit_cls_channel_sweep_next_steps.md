@@ -1,5 +1,9 @@
 # CLS 채널 전수 조사: 재개 계획
 
+## 완료 기록 (2026-12-18)
+
+아래 중단 지점과 재개 명령은 당시의 실행 기록이다. 이후 DeiT-Tiny test 10,000장을 완료했고, AugReg Tiny의 2,304개 복원 위치 전수 선별과 별도 test 10,000장 정책 검증도 마쳤다. 네 모델의 전체 채널 선별과 독립 이미지 정책 검증 결과는 [최종 보고서](../results/vit_cls_full_sweep/report.md)에 정리했다. 전수 단독 순위로 만든 새 정책은 기존 AugReg Tiny 채널 41 연속 경로를 넘지 못했고, 다른 세 모델에서도 같은 예산 대조보다 뚜렷한 이득을 보이지 않았다. 따라서 아래 5번의 조건부 W4A4 확장 조건은 충족되지 않았으며, 이 조사 범위의 실험은 완료했다.
+
 작성 시점: 2026-12-18 (KST). 작업 브랜치 `codex/augreg-cls41-mechanism`. 실험 루트 `D:\2026_2_ComputerVision`, Python `C:\Users\1369g\OneDrive\Documents\ChatGPT\컴비프\.venv-layerwise\Scripts\python.exe` (PyTorch CUDA).
 
 ## 이미 끝난 일

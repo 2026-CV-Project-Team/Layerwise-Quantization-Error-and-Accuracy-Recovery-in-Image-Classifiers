@@ -1,0 +1,15 @@
+{
+  "reference": "cross_random4_blockmatched",
+  "candidate": "cross_top4",
+  "images": 10000,
+  "reference_top1_pct": 12.1,
+  "candidate_top1_pct": 20.03,
+  "candidate_only_correct": 1417,
+  "reference_only_correct": 624,
+  "difference_pp": 7.93,
+  "difference_95pct_normal_ci_pp": [
+    7.058270284539985,
+    8.801729715460015
+  ],
+  "mcnemar_exact_two_sided_p": 1.3672579032494829e-70
+}
