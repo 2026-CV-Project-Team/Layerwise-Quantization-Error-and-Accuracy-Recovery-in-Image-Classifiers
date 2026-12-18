@@ -1,0 +1,8 @@
+{
+  "sameblocks_c34": {"mode": "mixed8", "positions": [[7,34],[8,34],[9,34],[10,34]]},
+  "sameblocks_c39": {"mode": "mixed8", "positions": [[7,39],[8,39],[9,39],[10,39]]},
+  "sameblocks_c52": {"mode": "mixed8", "positions": [[7,52],[8,52],[9,52],[10,52]]},
+  "shift_c41_b6to9": {"mode": "mixed8", "positions": [[6,41],[7,41],[8,41],[9,41]]},
+  "late_c41_b8to11": {"mode": "mixed8", "positions": [[8,41],[9,41],[10,41],[11,41]]},
+  "early_c41_b0to3": {"mode": "mixed8", "positions": [[0,41],[1,41],[2,41],[3,41]]}
+}

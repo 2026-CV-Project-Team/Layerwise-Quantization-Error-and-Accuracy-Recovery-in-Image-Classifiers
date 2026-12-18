@@ -1,0 +1,125 @@
+{
+  "model": "vit_tiny_patch16_224.augreg_in21k_ft_in1k",
+  "ranges": "results\\augreg_all_cls_channels_by_block\\calibration_ranges.csv",
+  "split": "rank",
+  "offset": 500,
+  "n": 4500,
+  "bits": 4,
+  "policies": {
+    "fp32": {
+      "mode": "fp32",
+      "blocks": {}
+    },
+    "all_cls4": {
+      "mode": "all4",
+      "blocks": {}
+    },
+    "a8_b7to10_c41": {
+      "mode": "mixed8",
+      "blocks": {
+        "7": [
+          41
+        ],
+        "8": [
+          41
+        ],
+        "9": [
+          41
+        ],
+        "10": [
+          41
+        ]
+      }
+    },
+    "sameblocks_c34": {
+      "mode": "mixed8",
+      "blocks": {
+        "7": [
+          34
+        ],
+        "8": [
+          34
+        ],
+        "9": [
+          34
+        ],
+        "10": [
+          34
+        ]
+      }
+    },
+    "sameblocks_c39": {
+      "mode": "mixed8",
+      "blocks": {
+        "7": [
+          39
+        ],
+        "8": [
+          39
+        ],
+        "9": [
+          39
+        ],
+        "10": [
+          39
+        ]
+      }
+    },
+    "sameblocks_c52": {
+      "mode": "mixed8",
+      "blocks": {
+        "7": [
+          52
+        ],
+        "8": [
+          52
+        ],
+        "9": [
+          52
+        ],
+        "10": [
+          52
+        ]
+      }
+    },
+    "shift_c41_b6to9": {
+      "mode": "mixed8",
+      "blocks": {
+        "6": [
+          41
+        ],
+        "7": [
+          41
+        ],
+        "8": [
+          41
+        ],
+        "9": [
+          41
+        ]
+      }
+    },
+    "early_c41_b0to3": {
+      "mode": "mixed8",
+      "blocks": {
+        "0": [
+          41
+        ],
+        "1": [
+          41
+        ],
+        "2": [
+          41
+        ],
+        "3": [
+          41
+        ]
+      }
+    }
+  },
+  "weights_and_patch_tokens": "FP32",
+  "runtime": "fake quantization, tensors FP32",
+  "storage": "ideal packed CLS block-output bit volume per image; excludes quantizer metadata and patch activations",
+  "saved_per_image_predictions": true,
+  "elapsed_seconds": 55.5879380999977
+}

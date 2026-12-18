@@ -1,0 +1,10 @@
+policy,split,images,top1_pct,drop_from_fp32_pp,correct_to_wrong,wrong_to_correct,prediction_changed,cls_a4_positions,cls_a8_positions,cls_fp32_positions,cls_packed_bits_per_image,cls_packed_bytes_per_image,model_weight_bytes_fp32
+fp32,audit_fresh,5000,75.98,0.0,0,0,0,0,0,2304,73728,9216,22869664
+all_cls4,audit_fresh,5000,12.94,63.04,3194,42,4303,2304,0,0,9216,1152,22869664
+a8_b7to10_c41,audit_fresh,5000,60.64,15.34,921,154,1654,2300,4,0,9232,1154,22869664
+sameblocks_c34,audit_fresh,5000,13.04,62.94,3190,43,4315,2300,4,0,9232,1154,22869664
+sameblocks_c39,audit_fresh,5000,12.06,63.92,3231,35,4360,2300,4,0,9232,1154,22869664
+sameblocks_c52,audit_fresh,5000,12.76,63.22,3205,44,4344,2300,4,0,9232,1154,22869664
+shift_c41_b6to9,audit_fresh,5000,55.74,20.24,1153,141,1921,2300,4,0,9232,1154,22869664
+late_c41_b8to11,audit_fresh,5000,16.38,59.6,3039,59,4141,2300,4,0,9232,1154,22869664
+early_c41_b0to3,audit_fresh,5000,12.12,63.86,3241,48,4364,2300,4,0,9232,1154,22869664

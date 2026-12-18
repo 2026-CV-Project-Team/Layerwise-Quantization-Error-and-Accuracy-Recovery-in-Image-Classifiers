@@ -252,7 +252,7 @@ def main() -> None:
     parser.add_argument("--model", default="vit_tiny_patch16_224.augreg_in21k_ft_in1k")
     parser.add_argument("--ranges", type=Path,
                         default=Path("results/augreg_all_cls_channels_by_block/calibration_ranges.csv"))
-    parser.add_argument("--split", choices=["rank", "test"], default="test")
+    parser.add_argument("--split", choices=["rank", "test", "audit_fresh"], default="test")
     parser.add_argument("--offset", type=int, default=0)
     parser.add_argument("--n", type=int, default=10000)
     parser.add_argument("--batch", type=int, default=64)
