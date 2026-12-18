@@ -53,6 +53,7 @@ def evaluate(model, loader, device):
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--dataset", choices=["cifar10", "cifar100"], required=True)
+    p.add_argument("--model", default=MODEL)
     p.add_argument("--seed", type=int, default=20261216)
     p.add_argument("--epochs", type=int, default=5)
     p.add_argument("--batch", type=int, default=64)
@@ -80,7 +81,7 @@ def main():
     valid_loader = DataLoader(valid, batch_size=a.batch * 2, shuffle=False,
                               num_workers=a.workers, pin_memory=True)
     classes = 10 if a.dataset == "cifar10" else 100
-    model = timm.create_model(MODEL, pretrained=True, num_classes=classes).to(device)
+    model = timm.create_model(a.model, pretrained=True, num_classes=classes).to(device)
     head_params = list(model.head.parameters())
     head_ids = {id(v) for v in head_params}
     optimizer = torch.optim.AdamW([
@@ -115,12 +116,12 @@ def main():
                "seconds": round(time.time() - started, 1)}
         history.append(row)
         (a.out / "history.json").write_text(json.dumps(history, indent=2), encoding="utf-8")
-        torch.save({"state_dict": model.state_dict(), "model": MODEL,
+        torch.save({"state_dict": model.state_dict(), "model": a.model,
                     "dataset": a.dataset, "classes": classes, "seed": a.seed,
                     "epoch": epoch + 1, "val_top1_pct": val_acc}, a.out / "last.pt")
         if val_acc > best:
             best = val_acc
-            torch.save({"state_dict": model.state_dict(), "model": MODEL,
+            torch.save({"state_dict": model.state_dict(), "model": a.model,
                         "dataset": a.dataset, "classes": classes, "seed": a.seed,
                         "epoch": epoch + 1, "val_top1_pct": val_acc}, a.out / "best.pt")
         print(json.dumps(row), flush=True)

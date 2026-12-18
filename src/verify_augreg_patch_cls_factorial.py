@@ -45,6 +45,12 @@ def high_positions(policy: str, width: int) -> set[tuple[int, int]]:
         return {(b, c) for b in range(6) for c in range(width)}
     if policy == "late4_four_channels_a8":
         return {(b, c) for b in range(7, 11) for c in (41, 34, 39, 52)}
+    if policy == "c202_b6_8_9_10_a8" and width > 202:
+        return {(b, 202) for b in (6, 8, 9, 10)}
+    if policy == "c41_b6_8_9_10_a8":
+        return {(b, 41) for b in (6, 8, 9, 10)}
+    if policy == "c256_b7to10_a8" and width > 256:
+        return {(b, 256) for b in range(7, 11)}
     return set()
 
 
@@ -58,11 +64,11 @@ def write_csv(path: Path, rows: list[dict]) -> None:
 @torch.inference_mode()
 def run(args: argparse.Namespace) -> None:
     device = pick_device()
-    model = timm.create_model(MODEL, pretrained=True).eval().to(device)
+    model = timm.create_model(args.model, pretrained=True).eval().to(device)
     cfg = model.pretrained_cfg
     blocks, width = len(model.blocks), model.num_features
-    if blocks != 12 or width != 192:
-        raise ValueError("This study requires AugReg Tiny with 12 blocks and width 192")
+    if blocks != 12:
+        raise ValueError("This study requires a ViT with 12 blocks")
     table = pd.read_csv(args.ranges).sort_values(["block", "channel"])
     if set(zip(table.block, table.channel)) != {(b, c) for b in range(blocks) for c in range(width)}:
         raise ValueError("Incomplete calibration ranges")
@@ -74,7 +80,7 @@ def run(args: argparse.Namespace) -> None:
     embed_q = {}
     if args.quantize_patch_embedding:
         cached = json.loads(args.patch_embedding_ranges.read_text(encoding="utf-8"))
-        if cached["model"] != MODEL or cached.get("range_mode") != "channel_shared":
+        if cached["model"] != args.model or cached.get("range_mode") != "channel_shared":
             raise ValueError("Incompatible patch embedding calibration")
         bounds = torch.tensor(cached["ranges"][0], device=device, dtype=torch.float32).reshape(2, width)
         embed_q = {bits: act_qparams(bounds[0], bounds[1], bits) for bits in (4, 5, 6, 8)}
@@ -85,6 +91,9 @@ def run(args: argparse.Namespace) -> None:
     patch_bits = args.patch_bits
     cls_policies = args.cls_policies
     combinations = [(p, c) for p in patch_bits for c in cls_policies]
+    for policy in cls_policies:
+        if (policy.startswith("c202_") and width <= 202) or (policy.startswith("c256_") and width <= 256):
+            raise ValueError(f"Policy {policy} requires a wider CLS token than {width}")
     names = [f"patch{p}_cls_{c}" for p, c in combinations]
     if len(set(names)) != len(names):
         raise ValueError("Repeated policy")
@@ -94,7 +103,7 @@ def run(args: argparse.Namespace) -> None:
     preds = {name: [] for name in stats} if args.save_predictions else None
     all_labels = [] if args.save_predictions else None
     processed = 0
-    fingerprint = {"model": MODEL, "split": args.split, "offset": args.offset, "n": args.n,
+    fingerprint = {"model": args.model, "split": args.split, "offset": args.offset, "n": args.n,
                    "patch_bits": patch_bits, "cls_policies": cls_policies,
                    "ranges": str(args.ranges),
                    "quantize_patch_embedding": args.quantize_patch_embedding}
@@ -168,20 +177,20 @@ def run(args: argparse.Namespace) -> None:
             print(f"{end}/{len(images)} elapsed={time.perf_counter()-started:.1f}s", flush=True)
     rows = [{"policy": "fp32", "patch_bits": 32, "cls_policy": "fp32",
              "top1_pct": 100 * stats["fp32"] / len(images), "correct": stats["fp32"],
-             "images": len(images), "block_output_packed_bytes_per_image": 12 * 197 * 192 * 4,
-             "patch_embedding_packed_bytes_per_image": 196 * 192 * 4}]
+             "images": len(images), "block_output_packed_bytes_per_image": 12 * 197 * width * 4,
+             "patch_embedding_packed_bytes_per_image": 196 * width * 4}]
     for patch, cls in combinations:
         name = f"patch{patch}_cls_{cls}"
-        cls_bits = 12 * 192 * (32 if cls == "fp32" else 8 if cls == "a8" else 4)
+        cls_bits = 12 * width * (32 if cls == "fp32" else 8 if cls == "a8" else 4)
         if cls not in ("fp32", "a8"):
             cls_bits += 4 * len(high_positions(cls, width))
-        total_bits = 12 * 196 * 192 * patch + cls_bits
+        total_bits = 12 * 196 * width * patch + cls_bits
         rows.append({"policy": name, "patch_bits": patch, "cls_policy": cls,
                      "top1_pct": 100 * stats[name] / len(images), "correct": stats[name],
                      "images": len(images),
                      "block_output_packed_bytes_per_image": (total_bits + 7) // 8,
                      "patch_embedding_packed_bytes_per_image":
-                         (196 * 192 * (patch if args.quantize_patch_embedding else 32) + 7) // 8})
+                         (196 * width * (patch if args.quantize_patch_embedding else 32) + 7) // 8})
     write_csv(args.out / "summary.csv", rows)
     if args.save_predictions:
         write_csv(args.out / "per_image_predictions.csv", [
@@ -199,6 +208,7 @@ def run(args: argparse.Namespace) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--model", default=MODEL)
     parser.add_argument("--ranges", type=Path,
                         default=Path("results/augreg_all_cls_channels_by_block/calibration_ranges.csv"))
     parser.add_argument("--split", choices=["rank", "test", "audit_fresh"], default="test")
@@ -211,7 +221,9 @@ def main() -> None:
     parser.add_argument("--cls-policies", nargs="+",
                         choices=["a4", "selected41_a8", "control34_a8", "a8", "fp32",
                                  "late4_all_a8", "early4_all_a8", "late6_all_a8",
-                                 "early6_all_a8", "late4_four_channels_a8"],
+                                 "early6_all_a8", "late4_four_channels_a8",
+                                 "c202_b6_8_9_10_a8", "c41_b6_8_9_10_a8",
+                                 "c256_b7to10_a8"],
                         default=["a4", "selected41_a8", "control34_a8", "a8", "fp32"])
     parser.add_argument("--save-predictions", action="store_true")
     parser.add_argument("--quantize-patch-embedding", action="store_true")
