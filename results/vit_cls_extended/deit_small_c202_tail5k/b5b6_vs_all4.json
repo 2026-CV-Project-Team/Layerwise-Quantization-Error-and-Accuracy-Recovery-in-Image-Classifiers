@@ -1,0 +1,15 @@
+{
+  "reference": "all_cls4",
+  "candidate": "b5_b6_c202_a8",
+  "images": 5000,
+  "reference_top1_pct": 76.02,
+  "candidate_top1_pct": 75.44,
+  "candidate_only_correct": 91,
+  "reference_only_correct": 120,
+  "difference_pp": -0.58,
+  "difference_95pct_normal_ci_pp": [
+    -1.1491858898040253,
+    -0.010814110195974704
+  ],
+  "mcnemar_exact_two_sided_p": 0.05364693061116831
+}

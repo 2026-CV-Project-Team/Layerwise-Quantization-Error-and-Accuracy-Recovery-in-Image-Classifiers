@@ -1,0 +1,65 @@
+{
+  "model": "vit_small_patch16_224.augreg_in21k_ft_in1k",
+  "calib_seed": 0,
+  "calib_images": 2048,
+  "range_mode": "channel_shared",
+  "split": "test",
+  "offset": 5000,
+  "n": 5000,
+  "conditions": {
+    "w4a4_shared": {},
+    "b5_c202_a8": {
+      "5": [
+        202
+      ]
+    },
+    "b6_c202_a8": {
+      "6": [
+        202
+      ]
+    },
+    "b5_b6_c202_a8": {
+      "5": [
+        202
+      ],
+      "6": [
+        202
+      ]
+    },
+    "anchor4_c202_a8": {
+      "6": [
+        202
+      ],
+      "8": [
+        202
+      ],
+      "9": [
+        202
+      ],
+      "10": [
+        202
+      ]
+    },
+    "anchor_plus_b5_c202_a8": {
+      "5": [
+        202
+      ],
+      "6": [
+        202
+      ],
+      "8": [
+        202
+      ],
+      "9": [
+        202
+      ],
+      "10": [
+        202
+      ]
+    }
+  },
+  "intervention": "full W4A4; selected CLS block-output values replaced with A8 from pre-A4 output using per-tensor A8 range",
+  "storage": "ideal packed model and unit-output estimates; runtime remains FP32 fake quantization",
+  "saved_per_image_predictions": true,
+  "elapsed_seconds_after_calibration": 109.74925210000038
+}

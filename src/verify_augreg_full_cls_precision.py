@@ -132,6 +132,8 @@ def run(args) -> None:
     args.out.mkdir(parents=True, exist_ok=True)
     progress_path = args.out / "progress.json"
     stats = {name: {"correct": 0} for name in chosen}
+    predictions = {name: [] for name in chosen} if args.save_predictions else None
+    all_labels = [] if args.save_predictions else None
     processed = 0
     if progress_path.exists():
         record = json.loads(progress_path.read_text(encoding="utf-8"))
@@ -140,6 +142,13 @@ def run(args) -> None:
                 or set(record["stats"]) != set(chosen)):
             raise ValueError("Progress snapshot belongs to another run")
         processed, stats = record["processed"], record["stats"]
+        if args.save_predictions:
+            if "predictions" not in record or "labels" not in record:
+                raise ValueError("Progress snapshot lacks per-image predictions")
+            predictions, all_labels = record["predictions"], record["labels"]
+            if (any(len(values) != processed for values in predictions.values())
+                    or len(all_labels) != processed):
+                raise ValueError("Per-image progress length does not match processed count")
     started = time.perf_counter()
     try:
         q.apply([4] * len(units), [4] * len(units))
@@ -147,6 +156,8 @@ def run(args) -> None:
             end = min(start + args.batch, len(images))
             x = prep(images[start:end], device, cfg)
             y = labels[start:end].to(device)
+            if args.save_predictions:
+                all_labels.extend(y.cpu().tolist())
             for name, policy in chosen.items():
                 if policy:
                     raw = {}
@@ -176,9 +187,14 @@ def run(args) -> None:
                 else:
                     pred = model(x).argmax(1)
                 stats[name]["correct"] += int(pred.eq(y).sum())
+                if args.save_predictions:
+                    predictions[name].extend(pred.cpu().tolist())
             if end % args.progress_every == 0 or end == len(images):
                 record = {"split": args.split, "offset": args.offset, "n": args.n,
                           "calib_seed": args.calib_seed, "processed": end, "stats": stats}
+                if args.save_predictions:
+                    record["predictions"] = predictions
+                    record["labels"] = all_labels
                 temporary = progress_path.with_suffix(".tmp")
                 temporary.write_text(json.dumps(record), encoding="utf-8")
                 temporary.replace(progress_path)
@@ -202,6 +218,11 @@ def run(args) -> None:
                      "cls_packed_bytes_per_image": (bits + 7) // 8,
                      "all_quantized_unit_output_bytes_per_image": (activation_bits + 7) // 8})
     write_csv(args.out / "summary.csv", rows)
+    if args.save_predictions:
+        write_csv(args.out / "per_image_predictions.csv", [
+            {"image_index": args.offset + index, "label": all_labels[index],
+             **{name: values[index] for name, values in predictions.items()}}
+            for index in range(len(images))])
     (args.out / "run.json").write_text(json.dumps({"model": args.model,
         "calib_seed": args.calib_seed, "calib_images": len(calib),
         "range_mode": args.range_mode,
@@ -211,6 +232,7 @@ def run(args) -> None:
                        for name, policy in chosen.items()},
         "intervention": "full W4A4; selected CLS block-output values replaced with A8 from pre-A4 output using per-tensor A8 range",
         "storage": "ideal packed model and unit-output estimates; runtime remains FP32 fake quantization",
+        "saved_per_image_predictions": args.save_predictions,
         "elapsed_seconds_after_calibration": time.perf_counter() - started}, indent=2), encoding="utf-8")
     print(pd.DataFrame(rows)[["policy", "top1_pct", "estimated_model_bytes_w4a4",
                               "all_quantized_unit_output_bytes_per_image"]].to_string(index=False), flush=True)
@@ -232,6 +254,7 @@ def main() -> None:
     parser.add_argument("--n", type=int, default=10000)
     parser.add_argument("--batch", type=int, default=64)
     parser.add_argument("--progress-every", type=int, default=512)
+    parser.add_argument("--save-predictions", action="store_true")
     parser.add_argument("--policies", nargs="+")
     parser.add_argument("--policy-file", type=Path,
                         help="JSON file of selected mixed8 block/channel positions")

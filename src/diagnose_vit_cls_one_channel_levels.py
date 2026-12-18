@@ -30,6 +30,9 @@ def main() -> None:
     p.add_argument("--batch", type=int, default=64)
     p.add_argument("--background-all4", action="store_true",
                    help="Quantize CLS at preceding blocks as in the all-CLS-A4 policy")
+    p.add_argument("--restore-block", type=int,
+                   help="Preceding block whose one CLS channel is A8 in the A4 background")
+    p.add_argument("--restore-channel", type=int)
     p.add_argument("--out", type=Path, required=True)
     a = p.parse_args()
     device = pick_device()
@@ -43,20 +46,33 @@ def main() -> None:
     q4 = act_qparams(low, high, 4)
     q8 = act_qparams(low, high, 8)
     handles = []
+    if (a.restore_block is None) != (a.restore_channel is None):
+        raise ValueError("Restore block and channel must be specified together")
+    if a.restore_block is not None and not a.background_all4:
+        raise ValueError("Selective restoration requires --background-all4")
     if a.background_all4:
         blocks, width = len(model.blocks), model.num_features
         if len(table) != blocks * width:
             raise ValueError("Incomplete calibration table")
+        if (a.restore_block is not None and
+                (not 0 <= a.restore_block < a.block or not 0 <= a.restore_channel < width)):
+            raise ValueError("Restore position must precede the measured block")
         ordered = table.sort_values(["block", "channel"])
         lows = torch.tensor(ordered.shared_min.to_numpy().reshape(blocks, width),
                             device=device, dtype=torch.float32)
         highs = torch.tensor(ordered.shared_max.to_numpy().reshape(blocks, width),
                              device=device, dtype=torch.float32)
         scales, zeros, qmax = act_qparams(lows, highs, 4)
+        scales8, zeros8, qmax8 = act_qparams(lows, highs, 8)
         for block_id in range(a.block):
             def quantize(_module, _inputs, output, index=block_id):
                 changed = output.clone()
                 changed[:, 0] = fake_quant_act(output[:, 0], scales[index], zeros[index], qmax)
+                if index == a.restore_block:
+                    channel = a.restore_channel
+                    changed[:, 0, channel] = fake_quant_act(
+                        output[:, 0, channel], scales8[index, channel],
+                        zeros8[index, channel], qmax8)
                 return changed
             handles.append(model.blocks[block_id].register_forward_hook(quantize))
     images, _ = load_split("deit_tiny", a.split)
@@ -85,6 +101,7 @@ def main() -> None:
     summary = {"model": a.model, "block": a.block, "channel": a.channel,
                "split": a.split, "offset": a.offset, "images": a.n,
                "background_all4": a.background_all4,
+               "restore_block": a.restore_block, "restore_channel": a.restore_channel,
                "shared_min": float(low), "shared_max": float(high),
                "a4_step": float(q4[0]), "a8_step": float(q8[0]),
                "mean_abs_error_a4": float(data.abs_error_a4.mean()),

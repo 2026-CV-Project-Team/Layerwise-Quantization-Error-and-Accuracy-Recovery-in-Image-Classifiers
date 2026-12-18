@@ -1,0 +1,20 @@
+{
+  "images": 5000,
+  "baseline": "all_cls4",
+  "joint": "b5_b6_c202_a8",
+  "singles": [
+    "b5_c202_a8",
+    "b6_c202_a8"
+  ],
+  "baseline_top1_pct": 73.38,
+  "joint_top1_pct": 77.92,
+  "single_top1_pct": {
+    "b5_c202_a8": 68.56,
+    "b6_c202_a8": 76.88000000000001
+  },
+  "joint_minus_additive_pp": 5.86,
+  "joint_minus_additive_95pct_normal_ci_pp": [
+    4.437902327234104,
+    7.282097672765896
+  ]
+}
