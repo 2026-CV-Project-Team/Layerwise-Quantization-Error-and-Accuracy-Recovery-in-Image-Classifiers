@@ -14,3 +14,7 @@ __pycache__/
 .DS_Store
 # ImageNet 원본과 전처리 배열은 용량이 커서 올리지 않음 (분할 목록 data/splits/만 올림)
 data/imagenet/
+# 교차 데이터셋 검증용 다운로드와 Hugging Face 모델 캐시
+data/cifar10/
+data/cifar100/
+.hf_cache/

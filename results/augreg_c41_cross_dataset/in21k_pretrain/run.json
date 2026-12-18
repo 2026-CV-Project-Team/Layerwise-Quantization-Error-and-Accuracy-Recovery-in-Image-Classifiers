@@ -1,0 +1,10 @@
+{
+  "model": "vit_tiny_patch16_224.augreg_in21k",
+  "training_dataset": "ImageNet-21k",
+  "evaluation_images": "ImageNet-1k test inputs",
+  "calibration_images": 2048,
+  "test_images": 2000,
+  "accuracy_available": false,
+  "other_values": "FP32",
+  "intervention": "one CLS channel 41 A4 or zero"
+}
