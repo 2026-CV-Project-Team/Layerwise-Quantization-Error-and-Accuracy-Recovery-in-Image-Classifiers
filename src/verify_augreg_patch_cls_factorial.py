@@ -30,6 +30,24 @@ SELECTED = {(b, 41) for b in range(7, 11)}
 CONTROL = {(b, 34) for b in range(7, 11)}
 
 
+def high_positions(policy: str, width: int) -> set[tuple[int, int]]:
+    if policy == "selected41_a8":
+        return SELECTED
+    if policy == "control34_a8":
+        return CONTROL
+    if policy == "late4_all_a8":
+        return {(b, c) for b in range(7, 11) for c in range(width)}
+    if policy == "early4_all_a8":
+        return {(b, c) for b in range(4) for c in range(width)}
+    if policy == "late6_all_a8":
+        return {(b, c) for b in range(6, 12) for c in range(width)}
+    if policy == "early6_all_a8":
+        return {(b, c) for b in range(6) for c in range(width)}
+    if policy == "late4_four_channels_a8":
+        return {(b, c) for b in range(7, 11) for c in (41, 34, 39, 52)}
+    return set()
+
+
 def write_csv(path: Path, rows: list[dict]) -> None:
     with path.open("w", newline="", encoding="utf-8") as stream:
         writer = csv.DictWriter(stream, fieldnames=rows[0])
@@ -101,7 +119,7 @@ def run(args: argparse.Namespace) -> None:
             preds["fp32"].extend(base.cpu().tolist())
         for patch, cls in combinations:
             name = f"patch{patch}_cls_{cls}"
-            selected = SELECTED if cls == "selected41_a8" else CONTROL if cls == "control34_a8" else set()
+            selected = high_positions(cls, width)
             with ExitStack() as hooks:
                 if args.quantize_patch_embedding and patch != 32:
                     embed_scale, embed_zero, embed_qmax = embed_q[patch]
@@ -155,8 +173,8 @@ def run(args: argparse.Namespace) -> None:
     for patch, cls in combinations:
         name = f"patch{patch}_cls_{cls}"
         cls_bits = 12 * 192 * (32 if cls == "fp32" else 8 if cls == "a8" else 4)
-        if cls in ("selected41_a8", "control34_a8"):
-            cls_bits += 4 * 4
+        if cls not in ("fp32", "a8"):
+            cls_bits += 4 * len(high_positions(cls, width))
         total_bits = 12 * 196 * 192 * patch + cls_bits
         rows.append({"policy": name, "patch_bits": patch, "cls_policy": cls,
                      "top1_pct": 100 * stats[name] / len(images), "correct": stats[name],
@@ -191,7 +209,9 @@ def main() -> None:
     parser.add_argument("--patch-bits", type=int, nargs="+", choices=[4, 5, 6, 8, 32],
                         default=[4, 5, 6, 8, 32])
     parser.add_argument("--cls-policies", nargs="+",
-                        choices=["a4", "selected41_a8", "control34_a8", "a8", "fp32"],
+                        choices=["a4", "selected41_a8", "control34_a8", "a8", "fp32",
+                                 "late4_all_a8", "early4_all_a8", "late6_all_a8",
+                                 "early6_all_a8", "late4_four_channels_a8"],
                         default=["a4", "selected41_a8", "control34_a8", "a8", "fp32"])
     parser.add_argument("--save-predictions", action="store_true")
     parser.add_argument("--quantize-patch-embedding", action="store_true")
