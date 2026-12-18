@@ -1,0 +1,47 @@
+[
+  {
+    "block": 7,
+    "channel": 21,
+    "reason": "rank_max_cls_error"
+  },
+  {
+    "block": 7,
+    "channel": 41,
+    "reason": "fixed_channel_41"
+  },
+  {
+    "block": 8,
+    "channel": 21,
+    "reason": "rank_max_cls_error"
+  },
+  {
+    "block": 8,
+    "channel": 41,
+    "reason": "fixed_channel_41"
+  },
+  {
+    "block": 9,
+    "channel": 21,
+    "reason": "rank_max_cls_error"
+  },
+  {
+    "block": 9,
+    "channel": 41,
+    "reason": "fixed_channel_41"
+  },
+  {
+    "block": 10,
+    "channel": 21,
+    "reason": "rank_max_cls_error"
+  },
+  {
+    "block": 10,
+    "channel": 41,
+    "reason": "fixed_channel_41"
+  },
+  {
+    "block": 11,
+    "channel": 41,
+    "reason": "fixed_channel_41"
+  }
+]

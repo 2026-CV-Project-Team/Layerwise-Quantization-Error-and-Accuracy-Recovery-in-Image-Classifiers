@@ -23,7 +23,7 @@ CIFAR-10의 블록 7 공통 A4 하락은 같은 이미지의 짝지은 차이 **
 
 ![블록별 채널 41 양자화 정확도 하락](cross_dataset_block_effect.png)
 
-세 모델 모두 블록 7 공통 범위에서 패치의 음수 극값은 약 **−590(ImageNet-1k), −583(CIFAR-10), −581(CIFAR-100)** 수준이지만 CLS 범위는 대략 **−11~−8**이다. 공통 A4의 눈금 간격은 CIFAR-10 **39.24**, CIFAR-100 **39.11**이라 test 10,000장의 블록 7 CLS 41번 값이 **전부 0**이 됐다. CLS 전용 A4에서는 0이 된 이미지가 **0장**이고 정확도 하락도 거의 사라졌다. 같은 채널을 0으로 직접 치환한 결과도 두 데이터셋에서 공통 A4 결과와 같았다. 이는 **패치 이상값이 공통 눈금을 넓혀 CLS 값을 잃게 한다**는 기존 기전이 미세조정 후에도 남았다는 직접 근거다.
+세 모델 모두 블록 7 공통 범위에서 패치의 음수 극값은 약 **−586(ImageNet-1k), −583(CIFAR-10), −581(CIFAR-100)** 수준이지만 CLS 범위는 대략 **−11~−8**이다. 공통 A4의 눈금 간격은 CIFAR-10 **39.24**, CIFAR-100 **39.11**이라 test 10,000장의 블록 7 CLS 41번 값이 **전부 0**이 됐다. CLS 전용 A4에서는 0이 된 이미지가 **0장**이고 정확도 하락도 거의 사라졌다. 같은 채널을 0으로 직접 치환한 결과도 두 데이터셋에서 공통 A4 결과와 같았다. 이는 **패치 이상값이 공통 눈금을 넓혀 CLS 값을 잃게 한다**는 기존 기전이 미세조정 후에도 남았다는 직접 근거다.
 
 [세 데이터셋 비교표](comparison.csv), [CIFAR-10 정확도](cifar10/eval/summary.csv), [CIFAR-100 정확도](cifar100/eval/summary.csv), [CIFAR-10 보정 범위](cifar10/eval/ranges.csv), [CIFAR-100 보정 범위](cifar100/eval/ranges.csv), [CIFAR-10 짝지은 비교](cifar10/eval/paired_comparisons.json), [CIFAR-100 짝지은 비교](cifar100/eval/paired_comparisons.json). 각 `eval` 폴더에 이미지별 예측과 실행 조건 JSON도 있다.
 
