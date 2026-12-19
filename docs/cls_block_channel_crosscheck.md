@@ -32,7 +32,7 @@ ImageNet의 **사전학습 체크포인트 4개**와 그중 Tiny 두 계열에�
 | **C. 선택 채널 4위치 A8 비교:** 패치 A6에서 특정 채널 보호 효과가 다른가? | ● | ● | ● | ● | ● | ● | ● | — |
 | **D. 같은 4위치 A8→A4 제외:** 높은 정확도 배경에서 보호를 빼면 채널에 따라 다른가? | ● | △ | — | — | — | — | — | — |
 | **E. 큰 패치값→눈금→CLS→정확도 원인 개입:** 왜 영향이 다른가? | ● | △ | △ | — | △ | △ | — | △ |
-| **F. 전체 W4A4의 CLS 정책:** 가중치도 4비트일 때 충분한가? | ● | — | △ | — | — | — | — | — |
+| **F. 전체 W4A4의 CLS 정책:** 가중치도 4비트일 때 충분한가? | ● | ● | ● | ● | — | — | — | — |
 | **G. 정확도 복원률 계산:** A4로 잃은 성능의 몇 %를 찾는가? | ● | ● | ● | ● | ● | ● | ● | — |
 
 **A의 ●도 test에서 모든 위치를 전수 재측정했다는 뜻은 아니다.** ImageNet 네 체크포인트에서 rank 500장으로 모든 `12×채널 수` 위치를 각각 조사하고, 별도 test에서는 블록별 후보만 재평가했다. Tiny는 2,304위치, Small은 4,608위치다. test 후보는 AugReg-Tiny 67개, DeiT-Tiny 36개, AugReg-Small 71개, DeiT-Small 60개였다. CIFAR의 A는 이미 알려진 채널 41의 일부 블록만 검사했다. [전수 조사 보고서](../results/vit_cls_full_sweep/report.md).
@@ -40,6 +40,8 @@ ImageNet의 **사전학습 체크포인트 4개**와 그중 Tiny 두 계열에�
 **D의 △**는 DeiT-Tiny에서는 채널 41과 34만 낮췄고, AugReg-Tiny에서는 채널 41·34·39·52와 채널 41의 다른 블록 묶음까지 비교했다는 뜻이다. [같은 예산 대조](../results/vit_cls_policy_mechanism/report.md).
 
 **E의 ●도 모든 원인 단계가 밝혀졌다는 뜻은 아니다.** AugReg-Tiny 채널 41에서는 큰 패치값의 출현 위치와 MLP 단계, 공유 눈금에서 CLS가 0이 되는 과정, 정확도 개입을 확인했다. 후속 연산의 정확한 전달 경로까지 전부 분리한 것은 아니다. 다른 모델은 주로 “같은 설명이 그대로 적용되는가”를 확인한 대조다. [AugReg 원인 검증](../results/augreg_mechanism/summary/report.md), [다른 체크포인트 대조](../results/vit_cross_checkpoint_cls/report.md).
+
+**F는 네 ImageNet 체크포인트에서 모두 수행했지만, B·C와 같은 7조건 반복이 아니다.** AugReg-Tiny의 W4A4 비교와 DeiT-Tiny·AugReg-Small·DeiT-Small의 W4A4 앞/뒤 4블록 대조가 있다. 뒤쪽 블록 정책이 앞쪽보다 높은 방향은 세 추가 체크포인트에서도 남았지만, 전체 CLS A8만으로 FP32 수준을 회복하지는 못했다. CIFAR 미세조정 모델의 같은 W4A4 정책은 평가하지 않았다. [AugReg-Tiny W4A4](../results/augreg_cls_selective_precision/report.md), [다른 세 체크포인트 W4A4](../results/vit_cross_joint/report.md).
 
 **G는 새 모델 추론이 아니다.** B·C에서 저장한 동일 이미지별 예측을 다시 계산한 복원률이다. 독립적인 추가 표본으로 세면 안 된다. [복원률 정의와 계산](../results/vit_patch_cls_recovery/report.md).
 
