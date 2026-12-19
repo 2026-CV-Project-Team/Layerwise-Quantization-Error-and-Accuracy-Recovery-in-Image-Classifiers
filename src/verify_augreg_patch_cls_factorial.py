@@ -74,6 +74,14 @@ def write_csv(path: Path, rows: list[dict]) -> None:
         writer.writerows(rows)
 
 
+def quantize_cls(x: torch.Tensor, scale: torch.Tensor, zero: torch.Tensor,
+                 qmax: int, *, no_clamp: bool) -> torch.Tensor:
+    if no_clamp:
+        # Diagnostic only: values beyond the qmax endpoints need more than the stated bit width.
+        return scale * torch.round(x / scale)
+    return fake_quant_act(x, scale, zero, qmax)
+
+
 @torch.inference_mode()
 def run(args: argparse.Namespace) -> None:
     device = pick_device()
@@ -97,9 +105,16 @@ def run(args: argparse.Namespace) -> None:
                                device=device, dtype=torch.float32)
         cls_high = torch.tensor(table.cls_max.to_numpy().reshape(blocks, width),
                                 device=device, dtype=torch.float32)
-        cls_q = {bits: act_qparams(cls_low, cls_high, bits) for bits in (4, 8)}
+        if args.cls_range_factor < 1:
+            raise ValueError("CLS range factor must be at least 1")
+        cls_q = {bits: act_qparams(cls_low * args.cls_range_factor,
+                                   cls_high * args.cls_range_factor, bits) for bits in (4, 8)}
     else:
+        if args.cls_range_factor != 1:
+            raise ValueError("CLS range factor applies only to separate CLS ranges")
         cls_q = {bits: patch_q[bits] for bits in (4, 8)}
+    if args.cls_no_clamp and args.cls_range_mode != "separate":
+        raise ValueError("No-clamp diagnostic requires separate CLS ranges")
     embed_q = {}
     if args.quantize_patch_embedding:
         cached = json.loads(args.patch_embedding_ranges.read_text(encoding="utf-8"))
@@ -129,6 +144,8 @@ def run(args: argparse.Namespace) -> None:
     fingerprint = {"model": args.model, "split": args.split, "offset": args.offset, "n": args.n,
                    "patch_bits": patch_bits, "cls_policies": cls_policies,
                    "ranges": str(args.ranges), "cls_range_mode": args.cls_range_mode,
+                   "cls_range_factor": args.cls_range_factor,
+                   "cls_no_clamp": args.cls_no_clamp,
                    "quantize_patch_embedding": args.quantize_patch_embedding}
     if progress.exists():
         previous = json.loads(progress.read_text(encoding="utf-8"))
@@ -175,14 +192,17 @@ def run(args: argparse.Namespace) -> None:
                             pass
                         elif cls == "a8":
                             scale, zero, qmax = cls_q[8]
-                            changed[:, 0, :] = fake_quant_act(output[:, 0, :], scale[index], zero[index], qmax)
+                            changed[:, 0, :] = quantize_cls(output[:, 0, :], scale[index], zero[index], qmax,
+                                                              no_clamp=args.cls_no_clamp)
                         else:
                             scale, zero, qmax = cls_q[4]
-                            changed[:, 0, :] = fake_quant_act(output[:, 0, :], scale[index], zero[index], qmax)
+                            changed[:, 0, :] = quantize_cls(output[:, 0, :], scale[index], zero[index], qmax,
+                                                              no_clamp=args.cls_no_clamp)
                             if keep:
                                 scale, zero, qmax = cls_q[8]
-                                changed[:, 0, keep] = fake_quant_act(
-                                    output[:, 0, keep], scale[index, keep], zero[index, keep], qmax)
+                                changed[:, 0, keep] = quantize_cls(
+                                    output[:, 0, keep], scale[index, keep], zero[index, keep], qmax,
+                                    no_clamp=args.cls_no_clamp)
                         return changed
 
                     hooks.callback(block.register_forward_hook(quantize).remove)
@@ -224,8 +244,11 @@ def run(args: argparse.Namespace) -> None:
         "runtime": "fake quantization; tensors and weights remain FP32",
         "quantization_points": "all 12 transformer block outputs; patch embedding quantized only if specified",
         "range_rule": ("FP32 calibrated shared min/max for patch; "
-                       f"CLS {args.cls_range_mode} min/max per block and channel"),
-        "storage_rule": "ideal packed 12 block outputs per image; excludes range metadata and runtime buffers",
+                       f"CLS {args.cls_range_mode} min/max per block and channel; "
+                       f"CLS range factor {args.cls_range_factor}; CLS no clamp {args.cls_no_clamp}"),
+        "storage_rule": ("ideal packed 12 block outputs per image; excludes range metadata and runtime buffers"
+                         if not args.cls_no_clamp else
+                         "diagnostic only: out-of-range CLS codes can exceed stated bit width"),
         "elapsed_seconds": time.perf_counter() - started}, indent=2), encoding="utf-8")
     print(pd.DataFrame(rows)[["policy", "top1_pct", "block_output_packed_bytes_per_image"]].to_string(index=False), flush=True)
 
@@ -254,6 +277,9 @@ def main() -> None:
                         default=["a4", "selected41_a8", "control34_a8", "a8", "fp32"])
     parser.add_argument("--save-predictions", action="store_true")
     parser.add_argument("--cls-range-mode", choices=["shared", "separate"], default="shared")
+    parser.add_argument("--cls-range-factor", type=float, default=1.0)
+    parser.add_argument("--cls-no-clamp", action="store_true",
+                        help="Diagnostic: keep CLS quantization step but do not clamp out-of-range codes")
     parser.add_argument("--quantize-patch-embedding", action="store_true")
     parser.add_argument("--patch-embedding-ranges", type=Path,
                         default=Path("results/augreg_full_cls_precision/calibration_ranges_channel_shared.json"))

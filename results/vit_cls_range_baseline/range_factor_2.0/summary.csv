@@ -1,0 +1,7 @@
+policy,patch_bits,cls_policy,top1_pct,correct,images,block_output_packed_bytes_per_image,patch_embedding_packed_bytes_per_image
+fp32,32,fp32,75.19,7519,10000,1815552,150528
+patch6_cls_a4,6,a4,70.34,7034,10000,339840,150528
+patch6_cls_early6_all_a8,6,early6_all_a8,70.33,7033,10000,340416,150528
+patch6_cls_late6_all_a8,6,late6_all_a8,74.53,7453,10000,340416,150528
+patch6_cls_a8,6,a8,74.63,7463,10000,340992,150528
+patch6_cls_fp32,6,fp32,74.83,7483,10000,347904,150528
