@@ -1,0 +1,18 @@
+{
+  "model": "deit_tiny_patch16_224",
+  "split": "test",
+  "n": 5000,
+  "ranges": "results\\deit_tiny_all_cls_channels_by_block\\calibration_ranges.csv",
+  "blocks": [
+    7,
+    8,
+    9,
+    10
+  ],
+  "channels": [
+    41,
+    34
+  ],
+  "baseline_policy": "patch A6 all blocks; CLS A4 blocks0-5 and A8 blocks6-11",
+  "observation": "raw block output before this block's fake quantization"
+}

@@ -41,6 +41,19 @@ def high_positions(policy: str, width: int) -> set[tuple[int, int]]:
         return {(b, c) for b in range(4) for c in range(width)}
     if policy == "late6_all_a8":
         return {(b, c) for b in range(6, 12) for c in range(width)}
+    if policy.startswith("late6_except_"):
+        late = {(b, c) for b in range(6, 12) for c in range(width)}
+        omit = {
+            "late6_except_c41_b7to10": {(b, 41) for b in range(7, 11)},
+            "late6_except_c34_b7to10": {(b, 34) for b in range(7, 11)},
+            "late6_except_c39_b7to10": {(b, 39) for b in range(7, 11)},
+            "late6_except_c52_b7to10": {(b, 52) for b in range(7, 11)},
+            "late6_except_c41_b6to9": {(b, 41) for b in range(6, 10)},
+            "late6_except_c41_b8to11": {(b, 41) for b in range(8, 12)},
+        }.get(policy)
+        if omit is None:
+            raise ValueError(f"Unknown late6 exclusion: {policy}")
+        return late - omit
     if policy == "early6_all_a8":
         return {(b, c) for b in range(6) for c in range(width)}
     if policy == "late4_four_channels_a8":
@@ -223,7 +236,10 @@ def main() -> None:
                                  "late4_all_a8", "early4_all_a8", "late6_all_a8",
                                  "early6_all_a8", "late4_four_channels_a8",
                                  "c202_b6_8_9_10_a8", "c41_b6_8_9_10_a8",
-                                 "c256_b7to10_a8"],
+                                 "c256_b7to10_a8", "late6_except_c41_b7to10",
+                                 "late6_except_c34_b7to10", "late6_except_c39_b7to10",
+                                 "late6_except_c52_b7to10", "late6_except_c41_b6to9",
+                                 "late6_except_c41_b8to11"],
                         default=["a4", "selected41_a8", "control34_a8", "a8", "fp32"])
     parser.add_argument("--save-predictions", action="store_true")
     parser.add_argument("--quantize-patch-embedding", action="store_true")
