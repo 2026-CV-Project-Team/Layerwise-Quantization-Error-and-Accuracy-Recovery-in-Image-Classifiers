@@ -1,0 +1,24 @@
+{
+  "model": "deit_tiny_patch16_224",
+  "split": "test",
+  "offset": 0,
+  "n": 10000,
+  "patch_bits": [
+    6
+  ],
+  "cls_policies": [
+    "a4",
+    "early6_all_a8",
+    "late6_all_a8",
+    "a8",
+    "fp32"
+  ],
+  "ranges": "results\\deit_tiny_all_cls_channels_by_block\\calibration_ranges.csv",
+  "cls_range_mode": "separate",
+  "quantize_patch_embedding": false,
+  "runtime": "fake quantization; tensors and weights remain FP32",
+  "quantization_points": "all 12 transformer block outputs; patch embedding quantized only if specified",
+  "range_rule": "FP32 calibrated shared min/max for patch; CLS separate min/max per block and channel",
+  "storage_rule": "ideal packed 12 block outputs per image; excludes range metadata and runtime buffers",
+  "elapsed_seconds": 130.00698199999988
+}

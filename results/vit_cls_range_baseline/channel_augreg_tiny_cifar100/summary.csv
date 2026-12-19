@@ -1,0 +1,4 @@
+policy,correct,images,top1_pct
+fp32,8338,10000,83.38
+patch6_cls_selected41_a8,8260,10000,82.6
+patch6_cls_control34_a8,8277,10000,82.77

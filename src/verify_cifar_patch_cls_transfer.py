@@ -1,7 +1,8 @@
 """Transfer patch/CLS block-output quantization policies to CIFAR fine-tunes.
 
 All 196 patch tokens are quantized after each transformer block. Model weights
-stay FP32. CLS policy choices match the ImageNet AugReg Tiny factorial study.
+stay FP32. CLS precision policies match the ImageNet AugReg Tiny factorial
+study, with either shared or separate CLS calibration ranges.
 """
 
 from __future__ import annotations
@@ -35,23 +36,29 @@ def write_csv(path: Path, rows: list[dict]) -> None:
 
 
 @torch.inference_mode()
-def calibrate(model, loader, device, path: Path) -> tuple[torch.Tensor, torch.Tensor]:
+def calibrate(model, loader, device, path: Path) -> tuple[torch.Tensor, torch.Tensor,
+                                                         torch.Tensor, torch.Tensor]:
     blocks, width = len(model.blocks), model.num_features
     low = torch.full((blocks, width), float("inf"), device=device)
     high = torch.full((blocks, width), -float("inf"), device=device)
+    cls_low = torch.full((blocks, width), float("inf"), device=device)
+    cls_high = torch.full((blocks, width), -float("inf"), device=device)
     with ExitStack() as hooks:
         for b, block in enumerate(model.blocks):
             def observe(_module, _inputs, output, index=b):
                 low[index] = torch.minimum(low[index], output.amin(dim=(0, 1)))
                 high[index] = torch.maximum(high[index], output.amax(dim=(0, 1)))
+                cls_low[index] = torch.minimum(cls_low[index], output[:, 0, :].amin(dim=0))
+                cls_high[index] = torch.maximum(cls_high[index], output[:, 0, :].amax(dim=0))
             hooks.callback(block.register_forward_hook(observe).remove)
         for x, _ in loader:
             model(x.to(device, non_blocking=True))
     rows = [{"block": b, "channel": c, "shared_min": float(low[b, c]),
-             "shared_max": float(high[b, c])}
+             "shared_max": float(high[b, c]), "cls_min": float(cls_low[b, c]),
+             "cls_max": float(cls_high[b, c])}
             for b in range(blocks) for c in range(width)]
     write_csv(path, rows)
-    return low, high
+    return low, high, cls_low, cls_high
 
 
 @torch.inference_mode()
@@ -88,10 +95,21 @@ def run(args: argparse.Namespace) -> None:
                            device=device, dtype=torch.float32)
         high = torch.tensor(table.shared_max.to_numpy().reshape(12, 192),
                             device=device, dtype=torch.float32)
+        if args.cls_range_mode == "separate":
+            if not {"cls_min", "cls_max"}.issubset(table.columns):
+                raise ValueError("Separate CLS range needs cls_min and cls_max columns")
+            cls_low = torch.tensor(table.cls_min.to_numpy().reshape(12, 192),
+                                   device=device, dtype=torch.float32)
+            cls_high = torch.tensor(table.cls_max.to_numpy().reshape(12, 192),
+                                    device=device, dtype=torch.float32)
     else:
-        low, high = calibrate(model, calibration, device, range_path)
-    q = {bits: act_qparams(low, high, bits) for bits in (4, 6, 8)}
-    combos = [(patch, policy) for patch in args.patch_bits for policy in POLICIES]
+        low, high, cls_low, cls_high = calibrate(model, calibration, device, range_path)
+    patch_q = {bits: act_qparams(low, high, bits) for bits in (4, 6, 8)}
+    if args.cls_range_mode == "shared":
+        cls_q = {bits: patch_q[bits] for bits in (4, 8)}
+    else:
+        cls_q = {bits: act_qparams(cls_low, cls_high, bits) for bits in (4, 8)}
+    combos = [(patch, policy) for patch in args.patch_bits for policy in args.policies]
     names = ["fp32"] + [f"patch{patch}_cls_{policy}" for patch, policy in combos]
     stats = {name: 0 for name in names}
     predictions = {name: [] for name in names}
@@ -99,7 +117,8 @@ def run(args: argparse.Namespace) -> None:
     progress_path = args.out / "progress.json"
     processed = 0
     fingerprint = {"checkpoint": str(args.checkpoint), "dataset": dataset, "n": args.n,
-                   "patch_bits": args.patch_bits, "policies": POLICIES}
+                   "patch_bits": args.patch_bits, "policies": args.policies,
+                   "cls_range_mode": args.cls_range_mode}
     if progress_path.exists():
         saved = json.loads(progress_path.read_text(encoding="utf-8"))
         if saved["fingerprint"] != fingerprint:
@@ -125,19 +144,20 @@ def run(args: argparse.Namespace) -> None:
                     chosen = [c for index, c in selected if index == b]
                     def change(_module, _inputs, output, index=b, keep=chosen):
                         altered = output.clone()
-                        scale, zero, qmax = q[patch]
+                        scale, zero, qmax = patch_q[patch]
                         altered[:, 1:, :] = fake_quant_act(
                             output[:, 1:, :], scale[index][None, None, :],
                             zero[index][None, None, :], qmax)
-                        cls_bits = 8 if policy == "a8" else 4
-                        scale, zero, qmax = q[cls_bits]
-                        altered[:, 0, :] = fake_quant_act(
-                            output[:, 0, :], scale[index], zero[index], qmax)
-                        if keep:
-                            scale, zero, qmax = q[8]
-                            altered[:, 0, keep] = fake_quant_act(
-                                output[:, 0, keep], scale[index, keep],
-                                zero[index, keep], qmax)
+                        if policy != "fp32":
+                            cls_bits = 8 if policy == "a8" else 4
+                            scale, zero, qmax = cls_q[cls_bits]
+                            altered[:, 0, :] = fake_quant_act(
+                                output[:, 0, :], scale[index], zero[index], qmax)
+                            if keep:
+                                scale, zero, qmax = cls_q[8]
+                                altered[:, 0, keep] = fake_quant_act(
+                                    output[:, 0, keep], scale[index, keep],
+                                    zero[index, keep], qmax)
                         return altered
                     hooks.callback(block.register_forward_hook(change).remove)
                 pred = model(x).argmax(1)
@@ -161,7 +181,8 @@ def run(args: argparse.Namespace) -> None:
         for i in range(args.n)])
     (args.out / "run.json").write_text(json.dumps({**fingerprint,
         "calibration_images": len(calibration.dataset),
-        "quantization": "patch token and CLS block outputs, shared per-channel range; weights/patch embedding FP32",
+        "quantization": ("patch token block outputs use shared per-channel range; "
+                         f"CLS uses {args.cls_range_mode} per-channel range; weights/patch embedding FP32"),
         "elapsed_seconds_after_calibration": time.perf_counter()-started}, indent=2),
         encoding="utf-8")
     print(pd.DataFrame(rows).to_string(index=False), flush=True)
@@ -174,6 +195,8 @@ def main() -> None:
     parser.add_argument("--n", type=int, default=10000)
     parser.add_argument("--batch", type=int, default=64)
     parser.add_argument("--patch-bits", type=int, nargs="+", choices=[4, 6], default=[4, 6])
+    parser.add_argument("--policies", nargs="+", choices=[*POLICIES, "fp32"], default=list(POLICIES))
+    parser.add_argument("--cls-range-mode", choices=["shared", "separate"], default="shared")
     parser.add_argument("--progress-every", type=int, default=1000)
     run(parser.parse_args())
 

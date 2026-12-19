@@ -1,0 +1,7 @@
+policy,correct,images,top1_pct
+fp32,9672,10000,96.72
+patch6_cls_a4,9628,10000,96.28
+patch6_cls_early6_all_a8,9627,10000,96.27
+patch6_cls_late6_all_a8,9635,10000,96.35
+patch6_cls_a8,9635,10000,96.35
+patch6_cls_fp32,9646,10000,96.46

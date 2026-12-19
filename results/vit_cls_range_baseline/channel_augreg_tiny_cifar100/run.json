@@ -1,0 +1,16 @@
+{
+  "checkpoint": "results\\augreg_c41_cross_dataset\\cifar100\\best.pt",
+  "dataset": "cifar100",
+  "n": 10000,
+  "patch_bits": [
+    6
+  ],
+  "policies": [
+    "selected41_a8",
+    "control34_a8"
+  ],
+  "cls_range_mode": "separate",
+  "calibration_images": 2048,
+  "quantization": "patch token block outputs use shared per-channel range; CLS uses separate per-channel range; weights/patch embedding FP32",
+  "elapsed_seconds_after_calibration": 110.61830950000058
+}

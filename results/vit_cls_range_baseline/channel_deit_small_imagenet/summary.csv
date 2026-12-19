@@ -1,0 +1,4 @@
+policy,patch_bits,cls_policy,top1_pct,correct,images,block_output_packed_bytes_per_image,patch_embedding_packed_bytes_per_image
+fp32,32,fp32,79.14,3957,5000,3631104,301056
+patch6_cls_c256_b7to10_a8,6,c256_b7to10_a8,78.96,3948,5000,679682,301056
+patch6_cls_selected41_a8,6,selected41_a8,79.02,3951,5000,679682,301056

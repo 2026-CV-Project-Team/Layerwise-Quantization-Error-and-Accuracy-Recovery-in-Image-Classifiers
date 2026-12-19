@@ -1,9 +1,9 @@
 """Factorial patch-token and CLS-output fake quantization for AugReg Tiny.
 
 Weights and patch embedding remain FP32. Quantization is applied at each of the
-12 transformer block outputs, with one calibrated min/max per block/channel
-shared by patch and CLS tokens. Thus the experiment isolates propagation from
-quantized patch outputs while testing independent CLS precision policies.
+12 transformer block outputs. Patch tokens use one calibrated min/max per
+block/channel; CLS can share it or use a separate calibrated range. This
+isolates propagation from quantized patch outputs while testing CLS policies.
 """
 
 from __future__ import annotations
@@ -89,7 +89,17 @@ def run(args: argparse.Namespace) -> None:
                           device=device, dtype=torch.float32)
     high = torch.tensor(table.shared_max.to_numpy().reshape(blocks, width),
                            device=device, dtype=torch.float32)
-    q = {bits: act_qparams(low, high, bits) for bits in (4, 5, 6, 8)}
+    patch_q = {bits: act_qparams(low, high, bits) for bits in (4, 5, 6, 8)}
+    if args.cls_range_mode == "separate":
+        if not {"cls_min", "cls_max"}.issubset(table.columns):
+            raise ValueError("Separate CLS range needs cls_min and cls_max columns")
+        cls_low = torch.tensor(table.cls_min.to_numpy().reshape(blocks, width),
+                               device=device, dtype=torch.float32)
+        cls_high = torch.tensor(table.cls_max.to_numpy().reshape(blocks, width),
+                                device=device, dtype=torch.float32)
+        cls_q = {bits: act_qparams(cls_low, cls_high, bits) for bits in (4, 8)}
+    else:
+        cls_q = {bits: patch_q[bits] for bits in (4, 8)}
     embed_q = {}
     if args.quantize_patch_embedding:
         cached = json.loads(args.patch_embedding_ranges.read_text(encoding="utf-8"))
@@ -118,7 +128,7 @@ def run(args: argparse.Namespace) -> None:
     processed = 0
     fingerprint = {"model": args.model, "split": args.split, "offset": args.offset, "n": args.n,
                    "patch_bits": patch_bits, "cls_policies": cls_policies,
-                   "ranges": str(args.ranges),
+                   "ranges": str(args.ranges), "cls_range_mode": args.cls_range_mode,
                    "quantize_patch_embedding": args.quantize_patch_embedding}
     if progress.exists():
         previous = json.loads(progress.read_text(encoding="utf-8"))
@@ -157,20 +167,20 @@ def run(args: argparse.Namespace) -> None:
                     def quantize(_module, _inputs, output, index=b, keep=selected_channels):
                         changed = output.clone()
                         if patch != 32:
-                            scale, zero, qmax = q[patch]
+                            scale, zero, qmax = patch_q[patch]
                             changed[:, 1:, :] = fake_quant_act(
                                 output[:, 1:, :], scale[index][None, None, :],
                                 zero[index][None, None, :], qmax)
                         if cls == "fp32":
                             pass
                         elif cls == "a8":
-                            scale, zero, qmax = q[8]
+                            scale, zero, qmax = cls_q[8]
                             changed[:, 0, :] = fake_quant_act(output[:, 0, :], scale[index], zero[index], qmax)
                         else:
-                            scale, zero, qmax = q[4]
+                            scale, zero, qmax = cls_q[4]
                             changed[:, 0, :] = fake_quant_act(output[:, 0, :], scale[index], zero[index], qmax)
                             if keep:
-                                scale, zero, qmax = q[8]
+                                scale, zero, qmax = cls_q[8]
                                 changed[:, 0, keep] = fake_quant_act(
                                     output[:, 0, keep], scale[index, keep], zero[index, keep], qmax)
                         return changed
@@ -213,7 +223,8 @@ def run(args: argparse.Namespace) -> None:
     (args.out / "run.json").write_text(json.dumps({**fingerprint,
         "runtime": "fake quantization; tensors and weights remain FP32",
         "quantization_points": "all 12 transformer block outputs; patch embedding quantized only if specified",
-        "range_rule": "FP32 calibrated shared min/max per block and channel",
+        "range_rule": ("FP32 calibrated shared min/max for patch; "
+                       f"CLS {args.cls_range_mode} min/max per block and channel"),
         "storage_rule": "ideal packed 12 block outputs per image; excludes range metadata and runtime buffers",
         "elapsed_seconds": time.perf_counter() - started}, indent=2), encoding="utf-8")
     print(pd.DataFrame(rows)[["policy", "top1_pct", "block_output_packed_bytes_per_image"]].to_string(index=False), flush=True)
@@ -242,6 +253,7 @@ def main() -> None:
                                  "late6_except_c41_b8to11"],
                         default=["a4", "selected41_a8", "control34_a8", "a8", "fp32"])
     parser.add_argument("--save-predictions", action="store_true")
+    parser.add_argument("--cls-range-mode", choices=["shared", "separate"], default="shared")
     parser.add_argument("--quantize-patch-embedding", action="store_true")
     parser.add_argument("--patch-embedding-ranges", type=Path,
                         default=Path("results/augreg_full_cls_precision/calibration_ranges_channel_shared.json"))
