@@ -1,0 +1,11 @@
+set,bit,acc,model
+rank2000,32,67.94999694824219,mobilenet_v3_small
+rank2000,4,0.15000000596046448,mobilenet_v3_small
+rank2000,5,0.30000001192092896,mobilenet_v3_small
+rank2000,6,1.3000000715255737,mobilenet_v3_small
+rank2000,8,1.5499999523162842,mobilenet_v3_small
+test,32,67.47000122070312,mobilenet_v3_small
+test,4,0.10000000149011612,mobilenet_v3_small
+test,5,0.4099999964237213,mobilenet_v3_small
+test,6,1.350000023841858,mobilenet_v3_small
+test,8,1.6100000143051147,mobilenet_v3_small

@@ -2,15 +2,15 @@
 
 컴퓨터비전 프로젝트(2026년 2학기) 기말 과제. 팀원: 김진서, 이하형, 정채호준
 
-재학습 없는 양자화(PTQ)에서 "오차가 큰 층"과 "정확도를 망치는 층"이 같은지 보고, 다르다면 무엇이 민감도를 정하는지, 그걸 알면 정확도를 얼마나 되찾을 수 있는지를 CNN(ResNet-18)과 ViT 5종에서 실험했다.
+재학습 없는 양자화(PTQ)에서 "오차가 큰 층"과 "정확도를 망치는 층"이 같은지 보고, 다르다면 무엇이 민감도를 정하는지, 그걸 알면 정확도를 얼마나 되찾을 수 있는지를 CNN(ResNet-18, MobileNetV3-Small)과 ViT 5종에서 실험했다.
 
 ## 최종 결과물
 
 | 자료 | 위치 |
 |---|---|
-| 최종 보고서 (28쪽, 한글) | [docs/final/최종보고서_김진서_이하형_정채호준.hwpx](docs/final/최종보고서_김진서_이하형_정채호준.hwpx) |
-| 최종 발표자료 (25장) | [PDF](docs/final/최종발표_김진서_이하형_정채호준.pdf), [pptx](docs/final/최종발표_김진서_이하형_정채호준.pptx) |
-| 보고서 그림 21개 | [docs/final/figures/](docs/final/figures/) (`python -m src.figures_report`로 다시 그림) |
+| 최종 보고서 (39쪽, 한글) | [docs/final/최종보고서_김진서_이하형_정채호준.hwpx](docs/final/최종보고서_김진서_이하형_정채호준.hwpx) |
+| 최종 발표자료 (29장) | [PDF](docs/final/최종발표_김진서_이하형_정채호준.pdf), [pptx](docs/final/최종발표_김진서_이하형_정채호준.pptx) |
+| 보고서 그림 25개 | [docs/final/figures/](docs/final/figures/) (`python -m src.figures_report`로 다시 그림) |
 | 1차 중간발표 (6-Conv) | [docs/김진서_정채호준_이하형_6-Conv_quantization_presentation.pdf](docs/김진서_정채호준_이하형_6-Conv_quantization_presentation.pdf) |
 
 ## 결과 요약
@@ -22,6 +22,8 @@
 - 마지막 블록에 쌓인 오차의 80~90%는 앞 단위에서 넘어온 것이고, 그 층에서 새로 생긴 몫은 9~18%다. 교차항은 6% 미만.
 - 반대로 정확도는 앞쪽 단위가 좌우한다. 같은 크기의 오차라도 최종 출력에서 stem은 3.94배로 커지고 layer4.1은 0.11배로 줄어든다.
 - 이 차이는 그 단위 뒤에 남은 계산의 Jacobian 이득(2.40 → 0.02)으로 설명된다. 1차 근사로 예측한 증폭률이 실제 값과 중앙값 1.00~1.12배로 맞는다.
+- 실제 양자화 오차는 같은 크기의 무작위 오차보다 1.4~6.0배 더 커진다. 가중치 오차가 채널 평균을 통째로 옮기는 성분(이득이 큰 방향)에 몰려 있기 때문이고, 이 성분을 보정 세트로 추정해서 빼면 W4A4 정확도가 17.13% → 34.88%로 오른다(+17.8%p, 95% 구간 16.9~18.7).
+- MobileNetV3-Small에서도 앞쪽 단위의 증폭률이 크다(stem 7.80배, 채널별 범위 W6A6). 다만 "누적 오차 순위와 복원 효과 순위가 반대"(ResNet-18 ρ = -0.94)까지는 재현되지 않았다(ρ = -0.13).
 
 **2. 그래서 비트는 앞쪽에 줘야 한다 (ResNet-18, 가중치 저장 용량이 같을 때)**
 
@@ -31,6 +33,15 @@
 | 전 단위 6비트 | 67.25% | 66.86% | 68.64% |
 
 FP32는 69.19%, 전 단위 8비트는 68.94%다. 단위 하나씩만 낮춰 본 30번의 측정으로 고른 조합이 직접 탐색한 조합과 거의 같다(68.14% 대 68.64%).
+
+저장 용량만 맞추면 앞쪽(계산량이 많은 층)에 비트를 몰아주는 쪽이 당연히 유리하다. 그래서 연산량(곱셈 횟수 × 비트², 균등 비트 이하)까지 같이 묶어서 다시 골랐다. 이득은 줄지만 남는다.
+
+| 한도 | 균등 비트 | 용량만 맞춘 혼합 | 용량·연산량 둘 다 맞춘 혼합 |
+|---|---|---|---|
+| 전 단위 5비트 | 58.52% | 67.86% (+9.3%p, 8.6~10.1) | 64.39% (+5.9%p, 5.1~6.7) |
+| 전 단위 6비트 | 67.25% | 68.64% (+1.4%p, 0.9~1.9) | 68.17% (+0.9%p, 0.4~1.4) |
+
+괄호 안은 균등 비트와의 차이와 95% 구간(같은 이미지를 짝지은 부트스트랩 10,000번). 보정 seed를 바꿔도 둘 다 맞춘 혼합이 +6.8%p, +0.7%p로 앞선다.
 
 **3. ViT는 층이 아니라 cls 토큰 방향이 민감하다 (ViT 5종)**
 
@@ -48,6 +59,19 @@ FP32는 69.19%, 전 단위 8비트는 68.94%다. 단위 하나씩만 낮춰 본 
 
 W4A4, 보정 seed 3개 평균(%). CNN과 달리 블록별로 비트를 섞는 건 효과가 없었다(DeiT-Tiny, 4·8비트 16,384개 조합 전수).
 
+위 표는 범위를 min-max로 잡고 블록 출력만 양자화한 조건이라, 조건을 바꿔서 다시 봤다(보정 seed 0, W4A4).
+
+| 모델 | 채널별 | + patch 극단값 절단 | + cls 분리 | 절단 + cls 분리 | 절단한 상태에서 cls 분리 효과 (95% 구간) |
+|---|---|---|---|---|---|
+| DeiT-Tiny | 33.22 | 45.79 | 43.01 | 48.34 | +2.6%p (1.9~3.2) |
+| DeiT-Small | 58.59 | 67.29 | 67.56 | 69.37 | +2.1%p (1.5~2.7) |
+| DeiT III-Small | 49.22 | 61.20 | 57.86 | 63.54 | +2.3%p (1.7~3.0) |
+| ViT-Tiny AugReg | 1.84 | 3.30 | 27.73 | 36.34 | +33.0%p (32.1~34.0) |
+| ViT-Small AugReg | 47.10 | 58.03 | 54.30 | 61.83 | +3.8%p (3.1~4.5) |
+
+- 솔직하게 적으면, 4개 모델에서는 patch 범위의 극단값(99.9% 분위수)만 잘라도 cls 범위 분리만큼 오른다. 그래도 자른 상태에서 cls 범위를 따로 주면 다섯 모델 모두 더 오르고, 둘을 같이 쓴 조건이 다섯 모델 모두 가장 높다.
+- 블록 안쪽 Linear 4개의 입력과 분류기 입력까지 양자화해도 cls 범위 분리 효과는 남는다(W4A4 +3.1~+18.8%p, W5A5 +1.0~+33.3%p). W6A6 이상에서는 채널별 범위만으로 충분해서 차이가 거의 없다.
+
 **4. 큰 patch 값은 어디서 오는가 (ViT-Tiny AugReg, 이하형)**
 
 - 채널 41의 patch 최댓값이 블록 6 출력 8.69에서 블록 7 MLP 출력 535로 뛴다. 500장 모두 네 모서리 patch였고, 모서리와 가운데의 위치 임베딩을 바꾸면 큰 값도 가운데로 옮겨 간다.
@@ -55,10 +79,11 @@ W4A4, 보정 seed 3개 평균(%). CNN과 달리 블록별로 비트를 섞는 �
 
 ### 읽을 때 주의할 점
 
-- 모의 양자화(fake quantization)이고, 활성값은 단위(블록)의 **출력만** 양자화했다. 블록 안쪽 활성값까지 양자화하는 다른 논문의 W4A4 같은 표기와 조건이 달라서 정확도를 나란히 놓으면 안 된다. 범위는 min-max만 썼다.
+- 모의 양자화(fake quantization)이고, 활성값은 단위(블록)의 **출력만** 양자화했다. 블록 안쪽 활성값까지 양자화하는 다른 논문의 W4A4 같은 표기와 조건이 달라서 정확도를 나란히 놓으면 안 된다. 범위는 min-max가 기본이고, 분위수 절단과 블록 안쪽 양자화는 ViT에서 보정 seed 하나로만 다시 확인했다.
 - 채널별 범위와 patch 이상치는 이미 알려진 것이다(FQ-ViT, RepQ-ViT, "Vision Transformers Need Registers" 등). 우리가 따로 본 건 cls / patch 범위를 나눴을 때의 비교, 토큰 종류별 Jacobian 이득, 큰 patch 값이 cls 오차로 이어지는 경로다.
 - ViT 5종은 모두 patch 16, 블록 12개, Tiny·Small 크기의 cls 토큰 분류 모델이다. Base 이상이나 평균 풀링 모델은 안 봤다.
 - 큰 patch 값의 원인은 ViT-Tiny AugReg 한 모델에서만 확인했다.
+- 연산량은 "단위의 비트가 그 단위 안의 모든 연산에 적용된다"고 가정한 대리 지표다. 실제 지연 시간을 잰 게 아니다. MobileNetV3-Small은 보정 seed 하나다.
 - 이하형의 토큰 간 전달 실험(1,000장 기준)과 나머지 실험을 한 조건으로 다시 맞춰 보는 검증은 하지 못했다.
 
 ## 문서 안내
@@ -73,6 +98,7 @@ W4A4, 보정 seed 3개 평균(%). CNN과 달리 블록별로 비트를 섞는 �
 | 2차 발표 피드백 보완 (교차항, Jacobian, cls 제거 실험) | 아래 "2차 발표 피드백 보완" |
 | ViT 5종 확장, 채널 단위 분석 | 아래 "ViT 5종으로 넓히기" |
 | 과업 비교 (CIFAR-10/100, Flowers102) | 아래 "과업 비교" |
+| 최종 보고서 보강 (오차 방향, 연산량 한도, MobileNetV3-Small, ViT 조건 바꿔 다시 보기) | 아래 "최종 보고서 보강 실험" |
 | 양자화 방식(반올림 규칙)별 오차 전달 (이하형) | [docs/imagenet_rounding_mode_propagation.md](docs/imagenet_rounding_mode_propagation.md), [docs/vit_rounding_calibration.md](docs/vit_rounding_calibration.md) |
 | patch → cls 오차 전달 경로 (이하형) | [docs/vit_cls_error_path.md](docs/vit_cls_error_path.md), [results/deit_token_causality/summary/report.md](results/deit_token_causality/summary/report.md), [results/deit_tiny_cls8_pr26_exact/summary/report.md](results/deit_tiny_cls8_pr26_exact/summary/report.md) |
 | ViT-Tiny AugReg 채널 41 원인 (이하형) | [results/augreg_mechanism/summary/report.md](results/augreg_mechanism/summary/report.md), [results/augreg_cls41_cause/report.md](results/augreg_cls41_cause/report.md) |
@@ -133,6 +159,7 @@ src/
   exp_cross_terms.py, exp_jacobian.py, exp_deit_cls.py, exp_deit_tokens.py   2차 피드백 보완 (교차항, Jacobian, cls 토큰)
   exp_vit_models.py, exp_vit_channels.py                            ViT 5종 확장, 채널 단위 분석
   exp_tasks.py                     과업 비교 (CIFAR-10/100, Flowers102)
+  exp_error_direction.py, exp_mean_shift.py, exp_resnet_cost.py, exp_cnn_second.py, exp_vit_robust.py, stats_ci.py   최종 보고서 보강 (오차 방향, 연산량 한도, MobileNetV3-Small, ViT 재검증, 신뢰구간)
   exp_imagenet_propagation_rounding*.py, exp_deit_*.py, exp_augreg_*.py, *_augreg_*.py   이하형 실험 (반올림 규칙, 토큰 간 전달, AugReg 채널 41)
   analyze.py, *_summary.py, summarize_*.py                          집계
   figures*.py, plot_*.py           그림 (집계 CSV만 읽음). figures_report.py가 보고서용 그림
@@ -396,6 +423,16 @@ python -m src.exp_jacobian --models deit_tiny vit_tiny_augreg deit_small vit_sma
 python -m src.exp_vit_channels --seeds 0 1 2                               # 채널별 범위에서 cls 오차가 큰 이유. seed 하나에 5분 정도
 python -m src.exp_vit_channels --seeds 0 --acc                             # 오차가 큰 채널 k개만 cls 범위를 따로 준 정확도. test 1만 장, 80분 정도
 python -m src.figures_vit                                                  # -> results/vit_models/figures/fig19~fig26
+
+# 최종 보고서 보강 (한 번에 하나씩 돌릴 것. 16GB 맥에서 둘을 같이 돌리면 많이 느려짐)
+python -m src.exp_error_direction --seeds 0 1                              # ResNet-18 오차 방향 분해 (rank 500장)
+python -m src.exp_mean_shift --seeds 0 1                                   # 채널 평균 이동을 빼면 정확도가 얼마나 돌아오는지 (test 1만 장)
+python -m src.exp_resnet_cost                                              # 용량·연산량을 같이 묶은 비트 배분 + 95% 구간 (--calib-seed 1 로 반복)
+python -m src.exp_cnn_second --bits 4 5 6 --act channel                    # MobileNetV3-Small (가중치는 torchvision이 받음, 약 10MB)
+python -m src.exp_vit_robust --seeds 0                                     # ViT 5종: 분위수 절단 조건. 모델 하나에 1~3시간
+python -m src.exp_vit_robust --seeds 0 --inner --variants tensor_minmax channel_minmax clsch2_minmax   # 블록 안쪽 Linear 입력까지 양자화
+python -m src.exp_vit_robust --summarize                                   # 조건 간 차이와 95% 구간 -> results/vit_robust/summary/diffs.csv
+python -m src.figures_report                                               # -> docs/final/figures/*.png
 
 # 과업 비교: CIFAR-10 / CIFAR-100 / Flowers102 받기(약 700MB) -> ResNet-18 미세조정 -> 층별 분석 -> 집계 -> 그림
 python src/task_data.py
@@ -1538,3 +1575,83 @@ cls 토큰 NMSE, block8~11 평균
 - 큰 patch 토큰이 왜 생기는지, 거의 상수인 그 채널의 cls 값이 왜 정확도에 중요한지는 안 봄. 큰 토큰의 기준(L2 크기가 중앙값의 3배)도 임의로 정한 것임
   - 이 질문은 이후 이하형이 ViT-Tiny AugReg에서 확인함(`results/augreg_mechanism/summary/report.md`). 모서리 위치 임베딩에서 시작해 블록 7 MLP에서 커지고, 오차의 영향은 블록마다 다름
 - 이하형의 토큰 인과 실험(PR #27~#31, patch 오차가 뒤쪽 블록 attention을 거쳐 cls로 넘어감)과 모델 4종이 겹침. 두 결과를 한 이야기로 묶는 건 아직 안 함
+
+## 최종 보고서 보강 실험
+
+최종 보고서를 쓰면서 "이 결론이 조건 하나에서만 나온 건 아닌가" 싶은 곳을 다시 잰 실험들이다. 정확도는 전부 최종 평가 10,000장, 95% 구간은 같은 이미지를 짝지은 부트스트랩 10,000번(`src/stats_ci.py`)이다.
+
+### 왜 실제 오차는 무작위 오차보다 더 커지는가 (ResNet-18)
+
+Jacobian 분석에서 실제 양자화 오차가 같은 크기의 무작위 방향보다 1.4~6.0배 더 커진다는 것만 적고 이유는 못 댔었다. 오차를 가중치 쪽 / 활성값 쪽으로 나누고, 다시 "채널 평균을 통째로 옮기는 성분"과 나머지로 나눠 봤다(`results/error_direction/summary/units.csv`, rank 500장, 보정 seed 0·1).
+
+- 가중치만 양자화하면 무작위 방향의 2.0~16.4배, 활성값만 양자화하면 8비트에서 1.0~1.3배다. 더 커지는 쪽은 가중치 오차다.
+- 가중치 오차 에너지의 7~64%가 채널 평균 이동 성분이다(무작위 방향이면 0.03~2%). 이 성분의 이득은 나머지 성분의 2~46배다.
+- stem은 이걸로 설명이 안 된다(평균 이동 몫이 작은데도 증폭률이 큼).
+
+확인 삼아 단위 출력마다 채널 평균 이동을 보정 세트로 추정해서 빼 봤다(`results/mean_shift/summary/evals.csv`). 이미 알려진 bias correction과 같은 계열의 처리다.
+
+| 비트 | 그대로 | 평균 이동 제거 | 차이 (95% 구간) |
+|---|---|---|---|
+| W4A4 | 17.13 | 34.88 | +17.8%p (16.9~18.7) |
+| W5A5 | 58.52 | 62.43 | +3.9%p (3.2~4.7) |
+| W6A6 | 67.25 | 68.12 | +0.9%p (0.4~1.3) |
+| W8A8 | 68.94 | 69.02 | +0.1%p (-0.1~0.3) |
+
+보정 seed 0 기준(%). seed 1에서도 W4A4 +17.4%p, W5A5 +4.8%p로 비슷하다.
+
+### 연산량까지 묶은 비트 배분 (ResNet-18)
+
+저장 용량만 맞춘 조합은 연산량(곱셈 횟수 × 가중치 비트 × 활성값 비트)이 균등 비트의 1.5~2.1배였다. 용량과 연산량을 둘 다 균등 비트 이하로 묶고 다시 골랐다(`results/resnet_cost/summary/compare.csv`, 고르는 건 rank 5,000장).
+
+| 한도 | 조합 (stem → fc) | 용량 | 연산량(8비트 대비) | 정확도 | 균등 대비 (95% 구간) |
+|---|---|---|---|---|---|
+| 5비트 | 균등 | 7.35MB | 0.39 | 58.52% | - |
+| 5비트 | 8 8 8 8 6 6 6 5 4 5 (용량만) | 7.20MB | 0.69 | 67.86% | +9.3%p (8.6~10.1) |
+| 5비트 | 6 6 5 5 4 5 5 5 4 6 (둘 다) | 6.79MB | 0.39 | 64.39% | +5.9%p (5.1~6.7) |
+| 6비트 | 균등 | 8.81MB | 0.56 | 67.25% | - |
+| 6비트 | 8 8 8 8 8 8 6 6 5 6 (용량만) | 8.62MB | 0.82 | 68.64% | +1.4%p (0.9~1.9) |
+| 6비트 | 8 6 6 6 5 6 6 6 5 8 (둘 다) | 8.31MB | 0.55 | 68.17% | +0.9%p (0.4~1.4) |
+
+보정 seed 1(`compare_s1.csv`)에서는 용량만 +10.5%p / +1.3%p, 둘 다 +6.8%p / +0.7%p다. 연산량은 단위의 비트가 그 단위 안 연산 전체에 적용된다고 본 대리 지표라서 실제 속도와는 다를 수 있다.
+
+### 두 번째 CNN: MobileNetV3-Small
+
+CNN 결론이 ResNet-18 하나에서 나온 거라 구조가 다른 모델에 같은 측정을 했다(`results/cnn_second/summary/`, 단위 14개, 보정 seed 0).
+
+| 활성값 범위 | W4A4 | W5A5 | W6A6 | W8A8 |
+|---|---|---|---|---|
+| 단위당 1개 | 0.10 | 0.41 | 1.35 | 1.61 |
+| 채널별 | 0.69 | 25.15 | 53.39 | 66.74 |
+
+FP32 67.47%.
+
+- 범위를 단위당 하나만 쓰면 8비트에서도 무너진다. stem 출력의 채널 간 범위 차이가 커서다(범위 폭 최대 120.4, 중앙값 6.5, `stem_channels.csv`). ViT에서 patch 토큰이 범위를 정하고 cls 토큰이 눈금을 못 받는 것과 같은 모양이다.
+- 채널별 범위(W6A6)에서 증폭률은 stem 7.80배, 블록 2 4.26배, 블록 3부터는 0.20~0.87배다. 앞쪽이 민감하다는 건 ResNet-18과 같다. Jacobian 1차 근사는 stem을 빼면 실제 값의 0.96~1.29배다.
+- 누적 오차 순위와 복원 효과 순위의 상관은 -0.13이다. 안 맞는 건 같지만 ResNet-18(-0.94)처럼 뚜렷하게 반대는 아니다.
+
+### ViT 5종: 조건을 바꿔도 cls 범위 분리가 남는가
+
+"기준선이 약해서 나온 효과 아니냐"를 확인하려고 두 가지를 바꿨다(`results/vit_robust/summary/`, 보정 seed 0).
+
+1. 범위 산정: patch 토큰의 채널별 범위를 99.9% 분위수로 자름. 결과 표는 위 "결과 요약"에 있다.
+2. 양자화 위치: 블록 출력뿐 아니라 블록 안쪽 Linear 4개(qkv, attn.proj, fc1, fc2)의 입력과 분류기 입력까지 같은 비트로 양자화. attention의 행렬곱 입력과 softmax 출력은 안 건드렸다.
+
+| 모델 | W4A4 채널별 | W4A4 + cls 분리 | 차이 (95% 구간) | W5A5 채널별 | W5A5 + cls 분리 | 차이 (95% 구간) |
+|---|---|---|---|---|---|---|
+| DeiT-Tiny | 12.38 | 23.35 | +11.0%p (10.2~11.8) | 61.16 | 64.02 | +2.9%p (2.2~3.5) |
+| DeiT-Small | 27.60 | 45.12 | +17.5%p (16.6~18.5) | 73.54 | 75.44 | +1.9%p (1.3~2.5) |
+| DeiT III-Small | 17.86 | 36.70 | +18.8%p (18.0~19.7) | 74.30 | 75.34 | +1.0%p (0.5~1.6) |
+| ViT-Tiny AugReg | 0.27 | 3.34 | +3.1%p (2.7~3.4) | 26.39 | 59.66 | +33.3%p (32.2~34.3) |
+| ViT-Small AugReg | 8.44 | 18.58 | +10.1%p (9.4~10.9) | 72.12 | 73.80 | +1.7%p (1.1~2.3) |
+
+블록 안쪽까지 양자화한 조건(%).
+
+- 극단값 절단만으로 4개 모델은 +8.7~+12.6%p가 올라서 cls 범위 분리(+7.2~+9.8%p)와 비슷하거나 더 크다. cls 범위 분리의 효과 크기는 범위를 어떻게 잡느냐에 달려 있다는 뜻이라, 보고서에서는 둘을 같이 쓰는 걸 조치로 적었다.
+- 블록 출력 전체가 범위 하나를 같이 쓰는 상태에서 99.99% 분위수로 자르면 W8A8에서도 55.4~67.2%로 떨어진다. 값이 큰 patch 토큰이 분류에 실제로 쓰인다는 뜻이다.
+- DeiT-Tiny는 보정 seed 1에서도 조건 간 순서가 같다(채널별 33.22→34.01, + 절단 45.79→46.89, + cls 분리 43.01→44.33, 둘 다 48.34→49.28). 나머지 4개 모델은 seed 하나뿐이다.
+
+### 한계
+
+- 분위수 절단과 블록 안쪽 양자화는 ViT에서만, 보정 seed 하나로 봤다. 모든 활성값을 양자화하는 다른 논문의 조건과는 여전히 다르다.
+- 평균 이동 제거는 ResNet-18에서만 했다.
+- MobileNetV3-Small은 보정 seed 하나이고, 비트 배분 탐색은 하지 않았다.
