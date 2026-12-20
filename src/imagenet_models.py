@@ -109,6 +109,33 @@ def deit_units(model: nn.Module, quant_logits: bool = False) -> list[Unit]:
     return units
 
 
+def fold_mobilenet(model: nn.Module) -> nn.Module:
+    """MobileNetV3의 Conv-BN 쌍을 전부 합친다. torchvision은 [Conv, BN, (활성 함수)] 묶음(Conv2dNormActivation)으로 되어 있다."""
+    model.eval()
+    for seq in model.modules():
+        if isinstance(seq, nn.Sequential) and len(seq) >= 2 and isinstance(seq[0], nn.Conv2d) and isinstance(seq[1], nn.BatchNorm2d):
+            seq[0], seq[1] = fuse_conv_bn_eval(seq[0], seq[1]), nn.Identity()
+    return model
+
+
+def mobilenet_units(model: nn.Module, quant_logits: bool = False) -> list[Unit]:
+    """MobileNetV3-Small의 단위 14개: stem, InvertedResidual 11개, 마지막 1x1 Conv, 분류기.
+
+    ResNet-18과 같은 규칙이다. 블록 하나가 단위 하나이고, 블록 안의 모든 Conv(SE의 1x1 Conv 포함) 가중치와
+    블록 출력(shortcut이 있으면 더한 뒤)을 양자화한다. 블록 출력에는 활성 함수가 없어서 음수도 나온다(비대칭 범위로 처리).
+    분류기는 Linear 2개를 한 단위로 묶고 출력(logit)은 양자화하지 않는다.
+    """
+    feats = model.features
+    units = [Unit("stem", feats[0], [feats[0][0]])]
+    for i in range(1, len(feats) - 1):
+        convs = [m for m in feats[i].modules() if isinstance(m, nn.Conv2d)]
+        units.append(Unit(f"block{i}", feats[i], convs))
+    units.append(Unit("last_conv", feats[-1], [feats[-1][0]]))
+    linears = [m for m in model.classifier if isinstance(m, nn.Linear)]
+    units.append(Unit("classifier", model.classifier, linears, quant_act=quant_logits))
+    return units
+
+
 def load_model(name: str, pretrained: bool = True, quant_logits: bool = False) -> tuple[nn.Module, list[Unit]]:
     """(추론 전용 모델, 단위 목록). pretrained=False는 테스트용(가중치를 내려받지 않음)."""
     if name == "resnet18":
@@ -117,6 +144,13 @@ def load_model(name: str, pretrained: bool = True, quant_logits: bool = False) -
         model = resnet18(weights=ResNet18_Weights.IMAGENET1K_V1 if pretrained else None)
         model = fold_resnet(model)
         units = resnet18_units(model, quant_logits)
+    elif name == "mobilenet_v3_small":
+        # 최종 보고서 보강(12-18): "앞쪽 단위가 민감하다"가 ResNet-18 한 모델만의 결과인지 보려고 추가한 두 번째 CNN
+        from torchvision.models import MobileNet_V3_Small_Weights, mobilenet_v3_small
+
+        model = mobilenet_v3_small(weights=MobileNet_V3_Small_Weights.IMAGENET1K_V1 if pretrained else None)
+        model = fold_mobilenet(model)
+        units = mobilenet_units(model, quant_logits)
     elif name in VITS:
         import timm
 
@@ -124,7 +158,7 @@ def load_model(name: str, pretrained: bool = True, quant_logits: bool = False) -
         match_norm(model)
         units = deit_units(model, quant_logits)
     else:
-        raise ValueError(f"모르는 모델: {name} (가능: {MODELS + tuple(VITS)})")
+        raise ValueError(f"모르는 모델: {name} (가능: {MODELS + ('mobilenet_v3_small',) + tuple(VITS)})")
     for p in model.parameters():
         p.requires_grad_(False)  # PTQ라 학습하지 않는다
     return model, units
