@@ -1,0 +1,7 @@
+{
+  "seed": 20261220,
+  "blocks": 12,
+  "channels_per_block": 100,
+  "total": 1200,
+  "population_per_block": 384
+}

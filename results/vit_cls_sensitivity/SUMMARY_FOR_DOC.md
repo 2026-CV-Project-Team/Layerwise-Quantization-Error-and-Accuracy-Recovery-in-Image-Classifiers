@@ -16,3 +16,6 @@
 **남은 축소 범위:** AugReg-Small audit 상위 5개 test 10,000장, DeiT-Tiny 공유 A4의 k=1/8/64/256·무작위 3회 B1, 선택 항목 DeiT-Small 무작위 1,200위치. `docs/cls_block_channel_crosscheck.md`는 이번 축소 요청에 따라 수정하지 않았다. 현재까지의 실행·중단 기록은 [PROGRESS.md](PROGRESS.md)에 있다.
 
 중단됨
+- 추가 완료: AugReg-Small audit 상위 5개 test 10,000장 하락 49.89/44.34/9.42/8.32/6.43%p (블록·채널: 8·202/9·202/7·202/4·242/10·202).
+- 추가 완료: DeiT-Tiny 공유 A4 결합 test 10,000장. 상위 k=64/256 하락 0.47/1.10%p, 무작위 3회 평균 0.04/0.58%p. DeiT-Small 무작위 1,200위치 rank 500장에서 최대 54.8%p (3,331), audit 2,000장에서 51.65%p; test 10,000장은 진행 중.
+- PR 중간 갱신: 위 완료 수치까지 반영. DeiT-Small test가 끝나야 ALL_DONE으로 표기한다.

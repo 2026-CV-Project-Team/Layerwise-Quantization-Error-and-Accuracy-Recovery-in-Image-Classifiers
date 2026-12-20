@@ -140,5 +140,43 @@
       "drop_ci95_low_pp": 5.472357353302389,
       "drop_ci95_high_pp": 8.227642646697612
     }
+  ],
+  "test_images": 10000,
+  "test_top5": [
+    {
+      "block": 8,
+      "channel": 202,
+      "drop_pp": 49.89,
+      "drop_ci95_low_pp": 48.849170258080605,
+      "drop_ci95_high_pp": 50.930829741919396
+    },
+    {
+      "block": 9,
+      "channel": 202,
+      "drop_pp": 44.34,
+      "drop_ci95_low_pp": 43.29402007480832,
+      "drop_ci95_high_pp": 45.385979925191684
+    },
+    {
+      "block": 7,
+      "channel": 202,
+      "drop_pp": 9.42,
+      "drop_ci95_low_pp": 8.682648208399817,
+      "drop_ci95_high_pp": 10.157351791600183
+    },
+    {
+      "block": 4,
+      "channel": 242,
+      "drop_pp": 8.32,
+      "drop_ci95_low_pp": 7.6120145744324965,
+      "drop_ci95_high_pp": 9.027985425567504
+    },
+    {
+      "block": 10,
+      "channel": 202,
+      "drop_pp": 6.43,
+      "drop_ci95_low_pp": 5.805360853599456,
+      "drop_ci95_high_pp": 7.054639146400543
+    }
   ]
 }

@@ -64,3 +64,11 @@
 - 축소 범위 2 augreg_tiny 완료: rank 상위20 audit_fresh 2,000장, audit 상위5 test 10,000장. results\vit_cls_sensitivity\reduced_candidates_augreg_tiny/report.json
 - 사용자 중단 요청으로 실행 종료: AugReg-Tiny 상위20 audit2000·상위5 test10k 완료, AugReg-Small 상위20 audit2000 완료. Small test는 시작 전 중단; DeiT-Tiny 축소 B1·DeiT-Small 표본 미실시. 대기 중인 백그라운드 작업도 중단했다.
 - CIFAR-10 채널41 블록6~11의 0/공유 A4/전용 A4 test10k는 기존 `results/augreg_c41_cross_dataset/cifar10/eval/summary.csv`에 완료돼 있어 재실행하지 않음. `ALL_DONE` 미기록: 축소 범위의 남은 항목 미완료.
+- 축소 범위 2 augreg_tiny 완료: rank 상위20 audit_fresh 2,000장, audit 상위5 test 10,000장. results\vit_cls_sensitivity\reduced_candidates_augreg_tiny/report.json
+- 축소 범위 2 augreg_small 완료: rank 상위20 audit_fresh 2,000장, audit 상위5 test 10,000장. results\vit_cls_sensitivity\reduced_candidates_augreg_small/report.json
+- 축소 범위 3: DeiT-Tiny B1 16장·16정책 시험 5.6초.
+- 축소 범위 3 완료: DeiT-Tiny 공유 A4 k=1,8,64,256; 무작위 각 3회, test 10,000장. results/vit_cls_sensitivity/reduced_b1_deit_tiny_summary/topk_random_summary.csv
+- 축소 범위 4 완료(기존 검증 결과 재사용): CIFAR-10 채널41 블록6~11 0/공유 A4/전용 A4, 공식 test 10,000장. results\vit_cls_sensitivity\reduced_cifar10_channel41/summary.csv
+- 축소 범위 5 선택 실행: DeiT-Small 12블록×무작위 100채널, 16장 시험 34.4초.
+- 축소 범위 5 완료: DeiT-Small 무작위 1,200위치·rank 500장; 전수 지도 아님. results\vit_cls_sensitivity\reduced_deit_small_sample/report.json
+- 추가 검증: DeiT-Small 표본 상위 3위치 (3,331),(6,331),(8,331)를 audit_fresh 2,000장으로 재평가 시작. test 후보는 audit 결과로 고정한다.

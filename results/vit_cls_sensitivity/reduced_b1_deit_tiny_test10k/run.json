@@ -1,0 +1,31 @@
+{
+  "model": "deit_tiny_patch16_224",
+  "ranges": "results\\deit_tiny_all_cls_channels_by_block\\calibration_ranges.csv",
+  "rank": "results\\vit_cls_sensitivity\\a1_deit_tiny_zero_rank500\\summary.csv",
+  "split": "test",
+  "n": 10000,
+  "batch": 64,
+  "random_seeds": 3,
+  "reduced_deit": true,
+  "policies": [
+    "top1_shared4",
+    "random0_k1_shared4",
+    "random1_k1_shared4",
+    "random2_k1_shared4",
+    "top8_shared4",
+    "random0_k8_shared4",
+    "random1_k8_shared4",
+    "random2_k8_shared4",
+    "top64_shared4",
+    "random0_k64_shared4",
+    "random1_k64_shared4",
+    "random2_k64_shared4",
+    "top256_shared4",
+    "random0_k256_shared4",
+    "random1_k256_shared4",
+    "random2_k256_shared4"
+  ],
+  "intervention": "selected CLS scalar(s) at block output; patches, weights, other CLS remain FP32",
+  "prediction_order": "rows follow policies.json, columns follow image_ids.txt",
+  "elapsed_seconds": 653.8658630999998
+}
