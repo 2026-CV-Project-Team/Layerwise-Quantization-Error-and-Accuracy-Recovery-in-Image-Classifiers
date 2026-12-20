@@ -2,7 +2,7 @@
 
     python -m src.figures_report     # -> docs/final/figures/*.png
 
-여기서 만드는 그림(13개)
+여기서 만드는 그림(17개)
 - terms:       ResNet-18 단위별 누적 오차 = 넘어온 오차(P) + 새로 생긴 오차(N) (+ 교차항)
 - jac_res:     ResNet-18 단위별 증폭률. 실제 측정값과 Jacobian으로 예측한 값
 - bits4568:    같은 저장 용량에서 균등 비트 / 4·8비트 혼합 / 4·5·6·8비트 혼합의 정확도
@@ -13,6 +13,9 @@
 - ch_ratio, ch_top: 채널별 범위에서 cls 토큰 오차가 큰 원인(범위 폭, 채널 하나에 몰린 몫)
 - deit_effect: DeiT-Tiny 단위별 4→8비트 주효과
 - aug41_val, aug41_acc: ViT-Tiny AugReg 채널 41의 블록별 값과 그 채널만 4비트로 양자화했을 때의 정확도
+- concept:     범위를 같이 쓸 때와 따로 쓸 때 cls 토큰이 쓰는 눈금 (DeiT-Tiny 블록 9의 실제 범위로 그린 개념도)
+- dir_align, dir_dc: ResNet-18에서 실제 오차가 무작위 방향보다 더 커지는 이유(가중치/활성값 오차, 채널 평균 이동 성분)
+- mbv3:        MobileNetV3-Small 단위별 증폭률. 실제 측정값과 Jacobian으로 예측한 값
 
 docs/final/figures/ 의 나머지 8개(cum_own, amp_res, amp_vit, range, cls8, pareto, policy, tasks)는
 2차 중간발표 때 만든 그림을 그대로 쓴 것이라 여기서 다시 만들지 않는다.
@@ -235,5 +238,71 @@ ax.axhline(fp41, color="#444", linestyle="--", linewidth=1.2); ax.text(5.45, fp4
 ax.set_xticks(xq, [str(int(b)) for b in sh.block]); ax.set_xlabel("채널 41을 4비트로 양자화한 블록", fontsize=16); ax.set_ylabel("정확도 (%)", fontsize=16); ax.set_ylim(0, 100)
 ax.legend(loc="upper center", fontsize=15, ncol=2, bbox_to_anchor=(0.5, 1.02))
 save(fig, "aug41_acc")
+
+# 개념도: 범위를 같이 쓸 때와 따로 쓸 때 CLS 토큰이 쓰는 눈금 (DeiT-Tiny 블록 9의 실제 보정 범위, 5비트)
+rg = pd.read_csv(RES + "vit_models/summary/ranges.csv")
+c9 = rg[(rg.model == "deit_tiny") & (rg.calib_seed == 0) & (rg.unit == "block9")].iloc[0]
+lo, hi = min(c9.patch_min, c9.cls_min), max(c9.patch_max, c9.cls_max)
+fig, ax = new(1280, 400)
+ax.grid(False); ax.set_yticks([]); ax.spines["bottom"].set_visible(False)
+rows = [(2.0, "값의 범위"), (1.0, "범위 공유(32눈금)"), (0.0, "CLS 범위 분리(32눈금)")]
+ax.barh(2.12, c9.patch_max - c9.patch_min, 0.2, left=c9.patch_min, color=PALE)
+ax.barh(1.88, c9.cls_max - c9.cls_min, 0.2, left=c9.cls_min, color=BROWN)
+ax.text(c9.patch_max + 0.5, 2.12, f"패치 토큰 196개  {c9.patch_min:.1f} ~ {c9.patch_max:.1f}", va="center", fontsize=15, color=BLUE)
+ax.text(c9.cls_max + 0.5, 1.88, f"CLS 토큰 1개  {c9.cls_min:.1f} ~ {c9.cls_max:.1f}", va="center", fontsize=15, color=BROWN)
+step = (hi - lo) / 31
+for k in range(32):   # 공유: 전체 범위를 32눈금으로
+    v = lo + k * step
+    inside = c9.cls_min - step / 2 <= v <= c9.cls_max + step / 2
+    ax.plot([v, v], [0.86, 1.14], color=BROWN if inside else "#9AA3B2", linewidth=2.6 if inside else 1.2)
+n_in = sum(c9.cls_min - step / 2 <= lo + k * step <= c9.cls_max + step / 2 for k in range(32))
+ax.text(c9.patch_max + 0.5, 1.0, f"CLS 토큰이 쓰는 눈금 {c9.levels_cls:.0f}칸(간격 {step:.2f})", va="center", fontsize=15, color=INK)
+step2 = (max(c9.cls_max, 0) - min(c9.cls_min, 0)) / 31
+for k in range(32):   # 분리: CLS 범위만 32눈금으로
+    v = min(c9.cls_min, 0) + k * step2
+    ax.plot([v, v], [-0.14, 0.14], color=BROWN, linewidth=1.4)
+ax.text(c9.patch_max + 0.5, 0.0, f"CLS 토큰이 쓰는 눈금 31칸(간격 {step2:.2f})", va="center", fontsize=15, color=INK)
+for y, name in rows:
+    ax.text(lo - 1.2, y, name, ha="right", va="center", fontsize=16, fontweight="bold", color=INK)
+    ax.plot([lo, hi], [y, y], color="#C8CDD6", linewidth=0.8, zorder=0)
+ax.set_xlim(lo - 13.5, hi + 21); ax.set_ylim(-0.55, 2.5); ax.set_xticks([])
+save(fig, "concept")
+
+# 오차 방향 분석 (ResNet-18, 보정 seed 0·1 평균): 가중치 오차와 활성값 오차의 무작위 방향 대비 배수 / 채널 평균 이동 성분의 비중
+ed = pd.read_csv(RES + "error_direction/summary/units.csv").groupby(["bit", "unit_idx", "case"], as_index=False).mean(numeric_only=True)
+fig, ax = new(640, 420)
+xs = list(range(9))
+wv = ed[(ed.bit == 8) & (ed.case == "w")].sort_values("unit_idx")["align"]
+av = ed[(ed.bit == 8) & (ed.case == "a")].sort_values("unit_idx")["align"]
+ax.bar([x - 0.2 for x in xs], wv, 0.38, color=BLUE, label="가중치만 양자화")
+ax.bar([x + 0.2 for x in xs], av, 0.38, color=BROWN, label="활성값만 양자화")
+labels(ax, [x - 0.2 for x in xs], list(wv), lambda v: f"{v:.1f}", 0.2, 12)
+ax.axhline(1, color="#666", linestyle="--", linewidth=1)
+ax.set_xticks(xs, UNITS[:9], fontsize=13); ax.set_ylim(0, 18.5); ax.set_ylabel("무작위 방향 대비 배수", fontsize=15)
+ax.legend(loc="upper left", fontsize=14)
+save(fig, "dir_align")
+fig, ax = new(640, 420)
+e4 = ed[(ed.bit == 4) & (ed.case == "wa")].sort_values("unit_idx")
+ax.bar([x - 0.2 for x in xs], e4.dc_share * 100, 0.38, color=PALE, label="오차 에너지 중 비중")
+ax.bar([x + 0.2 for x in xs], e4.lin_dc_share.clip(upper=1) * 100, 0.38, color=BROWN, label="출력 오차 중 비중")
+labels(ax, [x + 0.2 for x in xs], list(e4.lin_dc_share.clip(upper=1) * 100), lambda v: f"{v:.0f}", 1.5, 12, BROWN)
+ax.set_xticks(xs, UNITS[:9], fontsize=13); ax.set_ylim(0, 118); ax.set_ylabel("채널 평균 이동 성분 (%)", fontsize=15)
+ax.legend(loc="upper left", fontsize=14)
+save(fig, "dir_dc")
+
+# 두 번째 CNN (MobileNetV3-Small, 채널별 활성값 범위, W6A6): 증폭률 실측과 Jacobian 예측
+mj = pd.read_csv(RES + "cnn_second/summary/jacobian_channel.csv")
+mj = mj[mj.bit == 6].sort_values("unit_idx")
+fig, ax = new(1280, 430)
+xm = list(range(len(mj)))
+ax.bar([x - 0.27 for x in xm], mj.amp_actual, 0.26, color=BLUE, label="실제 측정")
+ax.bar(xm, mj.amp_linear, 0.26, color=PALE, label="Jacobian × 실제 오차")
+ax.bar([x + 0.27 for x in xm[1:]], mj.amp_random.iloc[1:], 0.26, color=BROWN, label="Jacobian × 무작위 방향")
+for x_, v_ in zip(xm, mj.amp_actual):
+    ax.text(x_ - (0.42 if x_ == 0 else 0.27), v_ * 1.12, f"{v_:.2f}", ha="right" if x_ == 0 else "center", va="bottom", fontsize=13, fontweight="bold", color=INK)
+ax.axhline(1, color="#666", linestyle="--", linewidth=1)
+ax.set_yscale("log"); ax.set_ylim(0.05, 60)
+ax.set_xticks(xm, ["stem"] + [str(i) for i in range(1, 12)] + ["last"]); ax.legend(loc="upper right", fontsize=16)
+save(fig, "mbv3")
 
 print(MADE)
