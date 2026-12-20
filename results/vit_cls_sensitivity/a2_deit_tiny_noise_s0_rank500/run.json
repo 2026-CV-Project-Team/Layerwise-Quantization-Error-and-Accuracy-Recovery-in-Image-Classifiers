@@ -1,0 +1,18 @@
+{
+  "model": "deit_tiny_patch16_224",
+  "cifar_checkpoint": null,
+  "mode": "noise",
+  "noise_seed": 0,
+  "ranges": "results\\deit_tiny_all_cls_channels_by_block\\calibration_ranges.csv",
+  "split": "rank",
+  "offset": 0,
+  "n": 500,
+  "batch": 16,
+  "group": 8,
+  "selected_csv": null,
+  "calibration_images": 2048,
+  "intervention": "one CLS scalar after one residual block; all other values FP32",
+  "baseline_top1_pct": 72.2,
+  "prediction_tensor": "predictions.npy has shape [block, channel, image] in split order; only evaluated_locations.csv entries are valid",
+  "elapsed_seconds_this_process": 678.5225091999964
+}

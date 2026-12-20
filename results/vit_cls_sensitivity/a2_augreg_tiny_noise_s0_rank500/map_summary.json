@@ -1,0 +1,12 @@
+{
+  "locations": 2304,
+  "images": 500,
+  "max_drop_pp": 0.8,
+  "median_drop_pp": 0.0,
+  "exact_zero_pct": 64.23611111111111,
+  "abs_drop_le_0_2_pct": 92.27430555555556,
+  "correlations": {
+    "noise_seed0_vs_calibration_abs_spearman": 0.14537104189840716,
+    "noise_seed0_vs_shared4_spearman": 0.12344079710736548
+  }
+}

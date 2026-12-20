@@ -1,0 +1,182 @@
+{
+  "rank_images": 500,
+  "audit_selection": "top 20 rank500 drop",
+  "rank_top20": [
+    {
+      "block": 0,
+      "channel": 115,
+      "drop_pp": 64.0
+    },
+    {
+      "block": 1,
+      "channel": 115,
+      "drop_pp": 53.2
+    },
+    {
+      "block": 7,
+      "channel": 41,
+      "drop_pp": 49.8
+    },
+    {
+      "block": 2,
+      "channel": 115,
+      "drop_pp": 39.0
+    },
+    {
+      "block": 8,
+      "channel": 41,
+      "drop_pp": 38.8
+    },
+    {
+      "block": 6,
+      "channel": 41,
+      "drop_pp": 26.4
+    },
+    {
+      "block": 3,
+      "channel": 115,
+      "drop_pp": 18.0
+    },
+    {
+      "block": 5,
+      "channel": 41,
+      "drop_pp": 16.8
+    },
+    {
+      "block": 4,
+      "channel": 41,
+      "drop_pp": 15.2
+    },
+    {
+      "block": 1,
+      "channel": 41,
+      "drop_pp": 12.6
+    },
+    {
+      "block": 9,
+      "channel": 41,
+      "drop_pp": 12.2
+    },
+    {
+      "block": 4,
+      "channel": 115,
+      "drop_pp": 8.2
+    },
+    {
+      "block": 2,
+      "channel": 41,
+      "drop_pp": 7.2
+    },
+    {
+      "block": 5,
+      "channel": 115,
+      "drop_pp": 5.8
+    },
+    {
+      "block": 3,
+      "channel": 41,
+      "drop_pp": 5.6
+    },
+    {
+      "block": 0,
+      "channel": 41,
+      "drop_pp": 5.4
+    },
+    {
+      "block": 10,
+      "channel": 41,
+      "drop_pp": 4.4
+    },
+    {
+      "block": 6,
+      "channel": 115,
+      "drop_pp": 4.0
+    },
+    {
+      "block": 10,
+      "channel": 69,
+      "drop_pp": 2.2
+    },
+    {
+      "block": 9,
+      "channel": 69,
+      "drop_pp": 2.0
+    }
+  ],
+  "audit_images": 2000,
+  "audit_top5": [
+    {
+      "block": 0,
+      "channel": 115,
+      "drop_pp": 60.0,
+      "drop_ci95_low_pp": 57.735372878374896,
+      "drop_ci95_high_pp": 62.264627121625104
+    },
+    {
+      "block": 1,
+      "channel": 115,
+      "drop_pp": 49.2,
+      "drop_ci95_low_pp": 46.84418110033899,
+      "drop_ci95_high_pp": 51.55581889966101
+    },
+    {
+      "block": 7,
+      "channel": 41,
+      "drop_pp": 43.75,
+      "drop_ci95_low_pp": 41.373247436101096,
+      "drop_ci95_high_pp": 46.126752563898904
+    },
+    {
+      "block": 2,
+      "channel": 115,
+      "drop_pp": 36.449999999999996,
+      "drop_ci95_low_pp": 34.10765751479421,
+      "drop_ci95_high_pp": 38.79234248520578
+    },
+    {
+      "block": 8,
+      "channel": 41,
+      "drop_pp": 36.3,
+      "drop_ci95_low_pp": 34.00073119274844,
+      "drop_ci95_high_pp": 38.599268807251555
+    }
+  ],
+  "test_images": 10000,
+  "test_top5": [
+    {
+      "block": 0,
+      "channel": 115,
+      "drop_pp": 59.760000000000005,
+      "drop_ci95_low_pp": 58.75431897682019,
+      "drop_ci95_high_pp": 60.76568102317982
+    },
+    {
+      "block": 1,
+      "channel": 115,
+      "drop_pp": 48.8,
+      "drop_ci95_low_pp": 47.748781997110015,
+      "drop_ci95_high_pp": 49.85121800288998
+    },
+    {
+      "block": 7,
+      "channel": 41,
+      "drop_pp": 45.42,
+      "drop_ci95_low_pp": 44.38230565859884,
+      "drop_ci95_high_pp": 46.457694341401165
+    },
+    {
+      "block": 8,
+      "channel": 41,
+      "drop_pp": 37.38,
+      "drop_ci95_low_pp": 36.36066137711946,
+      "drop_ci95_high_pp": 38.39933862288054
+    },
+    {
+      "block": 2,
+      "channel": 115,
+      "drop_pp": 36.96,
+      "drop_ci95_low_pp": 35.92065311904831,
+      "drop_ci95_high_pp": 37.99934688095169
+    }
+  ]
+}

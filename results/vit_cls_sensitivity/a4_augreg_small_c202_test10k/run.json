@@ -1,0 +1,21 @@
+{
+  "model": "vit_small_patch16_224.augreg_in21k_ft_in1k",
+  "channel": 202,
+  "blocks": [
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11
+  ],
+  "ranges": "results\\vit_cross_joint\\small_calibration\\calibration_ranges.csv",
+  "split": "test",
+  "n": 10000,
+  "intervention": "one CLS scalar at post-residual block output, all others FP32",
+  "feature": "forward_head(..., pre_logits=True), after final norm",
+  "kl": "KL(softmax(clean logits) || softmax(perturbed logits))",
+  "elapsed_seconds": 276.5166925000012
+}
