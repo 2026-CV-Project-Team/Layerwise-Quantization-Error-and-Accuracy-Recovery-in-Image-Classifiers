@@ -72,3 +72,6 @@
 - 축소 범위 5 선택 실행: DeiT-Small 12블록×무작위 100채널, 16장 시험 34.4초.
 - 축소 범위 5 완료: DeiT-Small 무작위 1,200위치·rank 500장; 전수 지도 아님. results\vit_cls_sensitivity\reduced_deit_small_sample/report.json
 - 추가 검증: DeiT-Small 표본 상위 3위치 (3,331),(6,331),(8,331)를 audit_fresh 2,000장으로 재평가 시작. test 후보는 audit 결과로 고정한다.
+- 추가 검증 완료: DeiT-Small 채널331 블록3/6/8 강제 0 audit 2,000장 51.65/17.15/4.10%p, test 10,000장 53.04/19.93/4.23%p. results/vit_cls_sensitivity/deit_small_holdout/test10k/summary.csv
+- 축소 범위와 추가 holdout 모두 완료. SUMMARY_FOR_DOC.md 갱신 및 PR 반영 대상 확정.
+ALL_DONE
