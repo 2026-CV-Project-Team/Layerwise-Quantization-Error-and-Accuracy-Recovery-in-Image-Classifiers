@@ -8,9 +8,9 @@
 
 | 자료 | 위치 |
 |---|---|
-| 최종 보고서 (39쪽, 한글) | [docs/final/최종보고서_김진서_이하형_정채호준.hwpx](docs/final/최종보고서_김진서_이하형_정채호준.hwpx) |
+| 최종 보고서 (30쪽, 한글) | [docs/final/최종보고서_김진서_이하형_정채호준.hwpx](docs/final/최종보고서_김진서_이하형_정채호준.hwpx) |
 | 최종 발표자료 (29장) | [PDF](docs/final/최종발표_김진서_이하형_정채호준.pdf), [pptx](docs/final/최종발표_김진서_이하형_정채호준.pptx) |
-| 보고서 그림 25개 | [docs/final/figures/](docs/final/figures/) (`python -m src.figures_report`로 다시 그림) |
+| 보고서 · 발표자료 그림 25개 | [docs/final/figures/](docs/final/figures/) (`python -m src.figures_report`로 다시 그림) |
 | 1차 중간발표 (6-Conv) | [docs/김진서_정채호준_이하형_6-Conv_quantization_presentation.pdf](docs/김진서_정채호준_이하형_6-Conv_quantization_presentation.pdf) |
 
 ## 결과 요약
