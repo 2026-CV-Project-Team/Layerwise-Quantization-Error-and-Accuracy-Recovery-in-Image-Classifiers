@@ -1,0 +1,5 @@
+condition,weight_bit,patch_activation_bit,cls_activation_bit,packed_model_parameter_bytes,one_block_output_bytes_per_image,twelve_block_outputs_bytes_per_image,block_range_metadata_bytes,mean_block_output_bits_per_token
+shared_a5,5,5,5,3895808,23640,283680,96,5.0
+separate_a5,5,5,5,3895808,23640,283680,192,5.0
+separate_cls8,5,5,8,3895808,23712,284544,192,5.0152284263959395
+separate_cls_fp32,5,5,32,3895808,24288,291456,96,5.137055837563452

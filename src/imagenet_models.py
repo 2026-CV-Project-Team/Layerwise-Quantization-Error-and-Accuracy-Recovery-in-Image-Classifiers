@@ -31,6 +31,42 @@ MODELS = ("resnet18", "deit_tiny")
 MEAN = (0.485, 0.456, 0.406)
 STD = (0.229, 0.224, 0.225)
 
+# cls 토큰 실험을 다른 ViT로 넓힐 때 쓰는 체크포인트 (12-09 추가, timm 이름).
+# 전부 patch 16, 입력 224, 블록 12개, cls 토큰 1개라서 단위 정의(Patch Embed, Block 12개, Head)를 DeiT-Tiny와 똑같이 쓴다.
+# 전처리(짧은 변 248 bicubic -> 가운데 224)도 DeiT-Tiny와 같아서 전처리해 둔 이미지 배열을 같이 쓴다.
+# - deit_small:       DeiT-Tiny와 같은 학습법, 폭만 192 -> 384
+# - vit_tiny_augreg:  DeiT-Tiny와 같은 크기, 학습법이 다름(ImageNet-21k 사전학습 후 1k 미세조정)
+# - vit_small_augreg: 위와 같은 학습법, 폭 384
+# - deit3_small:      DeiT III 학습법(LayerScale 있음)
+VITS = {
+    "deit_tiny": "deit_tiny_patch16_224.fb_in1k",
+    "deit_small": "deit_small_patch16_224.fb_in1k",
+    "vit_tiny_augreg": "vit_tiny_patch16_224.augreg_in21k_ft_in1k",
+    "vit_small_augreg": "vit_small_patch16_224.augreg_in21k_ft_in1k",
+    "deit3_small": "deit3_small_patch16_224.fb_in1k",
+}
+
+
+def match_norm(model: nn.Module) -> None:
+    """체크포인트가 기대하는 정규화가 ImageNet 표준과 다르면 모델 입구에서 바꿔 준다.
+
+    데이터 쪽(to_input)은 항상 ImageNet 표준 평균·표준편차로 정규화한 값을 준다.
+    AugReg 체크포인트는 평균 0.5, 표준편차 0.5로 학습했으므로 입력을 되돌렸다가 다시 정규화한다.
+    데이터 코드를 모델마다 가르지 않으려고 모델 쪽 hook으로 처리했다.
+    """
+    cfg = model.pretrained_cfg
+    mean, std = tuple(cfg.get("mean", MEAN)), tuple(cfg.get("std", STD))
+    if mean == MEAN and std == STD:
+        return
+
+    def fn(_module, args):
+        x = args[0]
+        old_mean, old_std = x.new_tensor(MEAN).view(1, 3, 1, 1), x.new_tensor(STD).view(1, 3, 1, 1)
+        new_mean, new_std = x.new_tensor(mean).view(1, 3, 1, 1), x.new_tensor(std).view(1, 3, 1, 1)
+        return ((x * old_std + old_mean - new_mean) / new_std,) + tuple(args[1:])
+
+    model.register_forward_pre_hook(fn)
+
 
 def fold_resnet(model: nn.Module) -> nn.Module:
     """ResNet의 모든 Conv-BN 쌍을 합친다(6-Conv와 같은 순서: folding 후 보정·양자화).
@@ -81,13 +117,14 @@ def load_model(name: str, pretrained: bool = True, quant_logits: bool = False) -
         model = resnet18(weights=ResNet18_Weights.IMAGENET1K_V1 if pretrained else None)
         model = fold_resnet(model)
         units = resnet18_units(model, quant_logits)
-    elif name == "deit_tiny":
+    elif name in VITS:
         import timm
 
-        model = timm.create_model("deit_tiny_patch16_224", pretrained=pretrained).eval()
+        model = timm.create_model(VITS[name], pretrained=pretrained).eval()
+        match_norm(model)
         units = deit_units(model, quant_logits)
     else:
-        raise ValueError(f"모르는 모델: {name} (가능: {MODELS})")
+        raise ValueError(f"모르는 모델: {name} (가능: {MODELS + tuple(VITS)})")
     for p in model.parameters():
         p.requires_grad_(False)  # PTQ라 학습하지 않는다
     return model, units

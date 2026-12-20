@@ -1,0 +1,9 @@
+{
+  "total_parameter_elements": 5717416,
+  "quantized_weight_elements": 5647872,
+  "fp32_parameter_bytes": 22869664,
+  "w5_packed_model_parameter_bytes": 3895808,
+  "w5_packed_weight_bytes": 3529920,
+  "w5_weight_scale_bytes": 87712,
+  "other_fp32_parameter_bytes": 278176
+}

@@ -18,3 +18,6 @@ data/imagenet/
 data/cifar10/
 data/cifar100/
 .hf_cache/
+
+# 과업 비교 실험 데이터(CIFAR-10/100, Flowers102)도 용량 때문에 올리지 않음 (분할 번호 data/splits/tasks_*.json만 올림)
+data/tasks/

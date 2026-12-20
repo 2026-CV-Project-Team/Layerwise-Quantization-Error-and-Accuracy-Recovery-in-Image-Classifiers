@@ -1,0 +1,5 @@
+family,seed,images,device,seconds
+shared,0,1000,cuda,7.418606600000203
+separate,0,1000,cuda,34.03462529999888
+shared,1,1000,cuda,6.567626300002303
+separate,1,1000,cuda,33.93133030000172

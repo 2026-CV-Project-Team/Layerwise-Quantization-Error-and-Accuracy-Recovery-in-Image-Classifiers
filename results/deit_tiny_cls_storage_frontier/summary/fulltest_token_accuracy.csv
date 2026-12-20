@@ -1,0 +1,7 @@
+seed,condition,accuracy_pct
+0,fp32,71.91
+0,cls_only_a5,68.74
+0,patch_only_a5,70.52000000000001
+1,fp32,71.91
+1,cls_only_a5,69.04
+1,patch_only_a5,70.53

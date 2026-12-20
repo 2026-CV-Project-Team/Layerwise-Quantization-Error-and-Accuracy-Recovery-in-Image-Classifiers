@@ -1,0 +1,3 @@
+seed,images,image_offset,fp32_pct,shared_pct,cls_only_pct,patch_only_pct,combined_pct,interaction_pp,ci_low_pp,ci_high_pp,combined_correct_both_singles_wrong
+0,1000,1000,76.4,0.1,1.4000000000000001,0.1,60.099999999999994,58.7,55.5,61.8,589
+1,1000,1000,76.4,0.1,1.4000000000000001,0.1,62.3,60.9,57.9,63.90250000000001,612

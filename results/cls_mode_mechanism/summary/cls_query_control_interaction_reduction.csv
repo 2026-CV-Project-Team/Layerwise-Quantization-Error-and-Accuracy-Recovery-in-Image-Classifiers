@@ -1,0 +1,15 @@
+seed,condition,interaction_reduction_pp,ci_low_pp,ci_high_pp
+0,block11_cls_q_restored,6.6000000000000005,4.0,9.302500000000009
+0,block11_cls_restored,40.6,36.1975,45.1
+0,block11_patch_kv_restored,34.0,29.299999999999997,38.800000000000004
+0,block11_patch_restored,0.0,0.0,0.0
+0,fp32,40.8,36.5,45.00250000000001
+0,late_cls_q_restored,4.5,1.2,7.8
+0,late_patch_kv_restored,34.9,29.5,40.400000000000006
+1,block11_cls_q_restored,3.1,0.3,5.8999999999999995
+1,block11_cls_restored,41.0,36.4,45.300000000000004
+1,block11_patch_kv_restored,36.9,32.1,41.699999999999996
+1,block11_patch_restored,0.0,0.0,0.0
+1,fp32,41.199999999999996,36.9,45.5
+1,late_cls_q_restored,-1.0999999999999999,-4.2,2.1
+1,late_patch_kv_restored,37.5,32.1,42.9

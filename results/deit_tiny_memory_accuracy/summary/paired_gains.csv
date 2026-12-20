@@ -1,0 +1,9 @@
+seed,condition,reference,gain_pp,ci_low_pp,ci_high_pp
+0,separate_a5,shared_a5,52.1,48.9,55.300000000000004
+0,separate_cls8,separate_a5,6.3,3.9,8.7
+0,separate_cls_fp32,separate_a5,5.5,3.1,7.9
+0,separate_cls_fp32,separate_cls8,-0.8,-2.3,0.8
+1,separate_a5,shared_a5,53.400000000000006,50.2,56.599999999999994
+1,separate_cls8,separate_a5,4.0,1.9,6.2
+1,separate_cls_fp32,separate_a5,3.8,1.7000000000000002,5.8999999999999995
+1,separate_cls_fp32,separate_cls8,-0.2,-1.6,1.3
