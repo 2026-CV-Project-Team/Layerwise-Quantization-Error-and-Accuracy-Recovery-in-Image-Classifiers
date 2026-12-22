@@ -2,7 +2,7 @@
 
     python -m src.figures_report     # -> docs/final/figures/*.png
 
-여기서 만드는 그림(17개)
+여기서 만드는 그림(18개)
 - terms:       ResNet-18 단위별 누적 오차 = 넘어온 오차(P) + 새로 생긴 오차(N) (+ 교차항)
 - jac_res:     ResNet-18 단위별 증폭률. 실제 측정값과 Jacobian으로 예측한 값
 - bits4568:    같은 저장 용량에서 균등 비트 / 4·8비트 혼합 / 4·5·6·8비트 혼합의 정확도
@@ -16,6 +16,7 @@
 - concept:     범위를 같이 쓸 때와 따로 쓸 때 cls 토큰이 쓰는 눈금 (DeiT-Tiny 블록 9의 실제 범위로 그린 개념도)
 - dir_align, dir_dc: ResNet-18에서 실제 오차가 무작위 방향보다 더 커지는 이유(가중치/활성값 오차, 채널 평균 이동 성분)
 - mbv3:        MobileNetV3-Small 단위별 증폭률. 실제 측정값과 Jacobian으로 예측한 값
+- method:      측정 지표의 관계를 한 장에 정리한 흐름도(자체 오차, 최종 출력 오차, 증폭률, 1차 근사). 숫자 없이 정의만 그린 그림
 
 docs/final/figures/ 의 나머지 8개(cum_own, amp_res, amp_vit, range, cls8, pareto, policy, tasks)는
 2차 중간발표 때 만든 그림을 그대로 쓴 것이라 여기서 다시 만들지 않는다.
@@ -27,6 +28,7 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib import font_manager
+from matplotlib.patches import Rectangle
 
 for f in glob.glob(os.path.expanduser("~/Library/Fonts/Pretendard-*.otf")):
     font_manager.fontManager.addfont(f)
@@ -304,5 +306,45 @@ ax.axhline(1, color="#666", linestyle="--", linewidth=1)
 ax.set_yscale("log"); ax.set_ylim(0.05, 60)
 ax.set_xticks(xm, ["stem"] + [str(i) for i in range(1, 12)] + ["last"]); ax.legend(loc="upper right", fontsize=16)
 save(fig, "mbv3")
+
+# 측정 지표의 관계 (보고서 그림 1). CSV를 읽지 않고 정의만 그리는 흐름도다.
+# 한 단위만 양자화하고 나머지는 FP32로 둔 상태에서, 그 단위 출력의 오차 δ가 뒤쪽 계산 g를 지나
+# 최종 출력 z에서 얼마나 커지는지를 재는 것이 증폭률이라는 걸 한눈에 보이게 하려고 넣었다.
+# tight_layout을 쓰면 상자 위치가 틀어져서 save()를 안 쓰고 여백을 직접 잡는다.
+with plt.rc_context({"font.size": 15, "mathtext.fontset": "dejavusans", "axes.grid": False}):
+    fig, ax = plt.subplots(figsize=(11, 4.2))
+    ax.set_xlim(0, 160); ax.set_ylim(0, 51); ax.axis("off")
+
+    def box(x, w, text, fill="white", edge=GRAY, color=INK, bold=False):
+        ax.add_patch(Rectangle((x, 36), w, 12, facecolor=fill, edgecolor=edge, linewidth=1.3))
+        ax.text(x + w / 2, 42, text, ha="center", va="center", color=color, fontsize=14, fontweight="bold" if bold else "normal")
+
+    def arrow(x0, x1, color=GRAY):
+        ax.annotate("", xy=(x1, 42), xytext=(x0, 42), arrowprops=dict(arrowstyle="-|>", color=color, lw=1.4, shrinkA=0, shrinkB=0))
+
+    # 위쪽: 계산 흐름. 양자화하는 단위만 색을 넣고, 오차가 실려 나가는 화살표는 갈색
+    box(2, 16, "입력"); arrow(18, 24)
+    box(24, 24, "앞 단위(FP32)"); arrow(48, 54)
+    box(54, 26, "해당 단위(양자화)", fill="#DCE4F2", edge=BLUE, color=BLUE, bold=True); arrow(80, 100, color=BROWN)
+    ax.text(90, 45.5, r"$h+\delta$", ha="center", va="bottom", color=BROWN, fontsize=15)
+    box(100, 30, r"이후의 FP32 계산  $g$"); arrow(130, 136)
+    box(136, 22, r"최종 출력  $z$")
+    # 아래쪽: 각 위치에서 재는 지표 (선 위치 x, 이름, 식을 놓을 x, 식, 색)
+    for x, name, fx, formula, color in [(90, "자체 오차", 90, r"$\|\delta\|^2 \div \|h\|^2$", BROWN),
+                                        (110, "1차 근사", 110, r"$J\delta,\ \ J=\partial g/\partial h$", GRAY),
+                                        (147, "최종 출력 오차", 139, r"$\|g(h+\delta)-g(h)\|^2 \div \|z\|^2$", BLUE)]:
+        ax.plot([x, x], [35, 29], color=color, lw=1.2)
+        ax.text(x, 27.5, name, ha="center", va="top", color=color, fontsize=13.5, fontweight="bold")
+        ax.text(fx, 22.2, formula, ha="center", va="top", color=INK, fontsize=14)
+    ax.text(40, 27.5, "측정 조건", ha="center", va="top", color=INK, fontsize=13.5, fontweight="bold")
+    ax.text(40, 22.2, "해당 단위만 양자화하고\n나머지는 FP32로 유지", ha="center", va="top", color="#444", fontsize=11.5, linespacing=1.4)
+    ax.plot([2, 158], [14.5, 14.5], color=GRAY, lw=0.8)
+    ax.text(80, 11.5, "증폭률 = 최종 출력 오차 ÷ 자체 오차", ha="center", va="top", color=INK, fontsize=15, fontweight="bold")
+    ax.text(80, 5.6, r"$\delta$에 실제 양자화 오차를 넣으면 증폭률의 예측,  무작위 방향을 넣으면 모델 고유의 이득,  CLS·패치 토큰 몫만 넣으면 토큰 종류별 이득",
+            ha="center", va="top", color="#444", fontsize=11.5)
+    fig.subplots_adjust(left=0.01, right=0.99, top=0.98, bottom=0.02)
+    fig.savefig(f"{OUT}/method.png")
+    plt.close(fig)
+    MADE.append("method")
 
 print(MADE)
