@@ -24,7 +24,7 @@
 
 신뢰구간
 - test에서 조합별 이미지 단위 정답 여부를 저장해 두고, 균등 비트와의 차이를 짝지은 부트스트랩으로 구한다(stats_ci).
-  보고서 표 7의 기존 조합(저장 용량만 맞춘 것)도 같이 잰다.
+  보고서 표 5의 기존 조합(저장 용량만 맞춘 것)도 같이 잰다.
 
 출력: results/resnet_cost/summary/{units.csv, picks.csv, compare.csv}, results/resnet_cost/correct_s{seed}.npz
 실행 예
@@ -50,7 +50,7 @@ LEVELS = (4, 5, 6, 8)
 N_TOP = 30
 OUT = ROOT / "results" / "resnet_cost"
 SINGLE = ROOT / "results" / "imagenet_quantization" / "summary" / "resnet18_bits4568_single.csv"
-# 보고서 표 7의 조합(저장 용량만 맞춘 것). 이름은 (한도, 구분)
+# 보고서 표 5의 조합(저장 용량만 맞춘 것). 이름은 (한도, 구분)
 TABLE7 = {
     ("W5A5", "storage_b48"): (8, 8, 8, 8, 8, 8, 8, 4, 4, 4),
     ("W5A5", "storage_b4568"): (8, 8, 8, 8, 6, 6, 6, 5, 4, 5),
