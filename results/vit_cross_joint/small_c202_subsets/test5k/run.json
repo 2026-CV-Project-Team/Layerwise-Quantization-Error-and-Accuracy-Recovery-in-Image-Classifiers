@@ -1,0 +1,197 @@
+{
+  "model": "vit_small_patch16_224.augreg_in21k_ft_in1k",
+  "ranges": "results\\vit_cross_joint\\small_calibration\\calibration_ranges.csv",
+  "split": "test",
+  "offset": 0,
+  "n": 5000,
+  "bits": 4,
+  "policies": {
+    "fp32": {
+      "mode": "fp32",
+      "blocks": {}
+    },
+    "all_cls4": {
+      "mode": "all4",
+      "blocks": {}
+    },
+    "all_cls8": {
+      "mode": "all8",
+      "blocks": {}
+    },
+    "subset_b6_c202": {
+      "mode": "mixed8",
+      "blocks": {
+        "6": [
+          202
+        ]
+      }
+    },
+    "subset_b8_c202": {
+      "mode": "mixed8",
+      "blocks": {
+        "8": [
+          202
+        ]
+      }
+    },
+    "subset_b9_c202": {
+      "mode": "mixed8",
+      "blocks": {
+        "9": [
+          202
+        ]
+      }
+    },
+    "subset_b10_c202": {
+      "mode": "mixed8",
+      "blocks": {
+        "10": [
+          202
+        ]
+      }
+    },
+    "subset_b6_8_c202": {
+      "mode": "mixed8",
+      "blocks": {
+        "6": [
+          202
+        ],
+        "8": [
+          202
+        ]
+      }
+    },
+    "subset_b6_9_c202": {
+      "mode": "mixed8",
+      "blocks": {
+        "6": [
+          202
+        ],
+        "9": [
+          202
+        ]
+      }
+    },
+    "subset_b6_10_c202": {
+      "mode": "mixed8",
+      "blocks": {
+        "6": [
+          202
+        ],
+        "10": [
+          202
+        ]
+      }
+    },
+    "subset_b8_9_c202": {
+      "mode": "mixed8",
+      "blocks": {
+        "8": [
+          202
+        ],
+        "9": [
+          202
+        ]
+      }
+    },
+    "subset_b8_10_c202": {
+      "mode": "mixed8",
+      "blocks": {
+        "8": [
+          202
+        ],
+        "10": [
+          202
+        ]
+      }
+    },
+    "subset_b9_10_c202": {
+      "mode": "mixed8",
+      "blocks": {
+        "9": [
+          202
+        ],
+        "10": [
+          202
+        ]
+      }
+    },
+    "subset_b6_8_9_c202": {
+      "mode": "mixed8",
+      "blocks": {
+        "6": [
+          202
+        ],
+        "8": [
+          202
+        ],
+        "9": [
+          202
+        ]
+      }
+    },
+    "subset_b6_8_10_c202": {
+      "mode": "mixed8",
+      "blocks": {
+        "6": [
+          202
+        ],
+        "8": [
+          202
+        ],
+        "10": [
+          202
+        ]
+      }
+    },
+    "subset_b6_9_10_c202": {
+      "mode": "mixed8",
+      "blocks": {
+        "6": [
+          202
+        ],
+        "9": [
+          202
+        ],
+        "10": [
+          202
+        ]
+      }
+    },
+    "subset_b8_9_10_c202": {
+      "mode": "mixed8",
+      "blocks": {
+        "8": [
+          202
+        ],
+        "9": [
+          202
+        ],
+        "10": [
+          202
+        ]
+      }
+    },
+    "subset_b6_8_9_10_c202": {
+      "mode": "mixed8",
+      "blocks": {
+        "6": [
+          202
+        ],
+        "8": [
+          202
+        ],
+        "9": [
+          202
+        ],
+        "10": [
+          202
+        ]
+      }
+    }
+  },
+  "weights_and_patch_tokens": "FP32",
+  "runtime": "fake quantization, tensors FP32",
+  "storage": "ideal packed CLS block-output bit volume per image; excludes quantizer metadata and patch activations",
+  "elapsed_seconds": 5253.2019104
+}

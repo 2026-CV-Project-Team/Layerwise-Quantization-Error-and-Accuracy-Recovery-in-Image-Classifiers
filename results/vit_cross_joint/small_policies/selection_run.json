@@ -1,0 +1,31 @@
+{
+  "grid": "results\\vit_cross_joint\\small_restore_grid_rank500\\summary.csv",
+  "ranges": "results\\vit_cross_joint\\small_calibration\\calibration_ranges.csv",
+  "candidate_channels": [
+    7,
+    10,
+    41,
+    68,
+    101,
+    108,
+    155,
+    202,
+    235,
+    245,
+    270,
+    272,
+    302,
+    324,
+    342,
+    352
+  ],
+  "anchor_channel": 202,
+  "anchor_blocks": [
+    6,
+    8,
+    9,
+    10
+  ],
+  "random_seed": 2026,
+  "test_images_used_for_selection": false
+}

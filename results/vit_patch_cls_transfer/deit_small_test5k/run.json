@@ -1,0 +1,24 @@
+{
+  "model": "deit_small_patch16_224",
+  "split": "test",
+  "offset": 0,
+  "n": 5000,
+  "patch_bits": [
+    6
+  ],
+  "cls_policies": [
+    "a4",
+    "c256_b7to10_a8",
+    "selected41_a8",
+    "late6_all_a8",
+    "early6_all_a8",
+    "a8"
+  ],
+  "ranges": "results\\vit_cross_joint\\deit_small_calibration\\calibration_ranges.csv",
+  "quantize_patch_embedding": false,
+  "runtime": "fake quantization; tensors and weights remain FP32",
+  "quantization_points": "all 12 transformer block outputs; patch embedding quantized only if specified",
+  "range_rule": "FP32 calibrated shared min/max per block and channel",
+  "storage_rule": "ideal packed 12 block outputs per image; excludes range metadata and runtime buffers",
+  "elapsed_seconds": 178.1761580999996
+}

@@ -1,0 +1,15 @@
+{
+  "model": "deit_tiny_patch16_224",
+  "range_source": "results\\deit_tiny_all_cls_channels_by_block\\calibration_ranges.csv",
+  "bits": 4,
+  "intervention": "all CLS channels at selected block outputs; per-channel shared min-max; weights and patch tokens FP32",
+  "focus_blocks": [
+    8,
+    9,
+    10,
+    11
+  ],
+  "offset": 0,
+  "n": 10000,
+  "elapsed_seconds": 586.2712572
+}

@@ -1,0 +1,9 @@
+policy,split,images,top1_pct,drop_from_fp32_pp,correct_to_wrong,wrong_to_correct,prediction_changed,cls_a4_positions,cls_a8_positions,cls_fp32_positions,cls_packed_bits_per_image,cls_packed_bytes_per_image,model_weight_bytes_fp32
+fp32,test,5000,81.98,0.0,0,0,0,0,0,4608,147456,18432,88202656
+all_cls4,test,5000,75.42,6.56,464,136,826,4608,0,0,18432,2304,88202656
+all_cls8,test,5000,81.96,0.02,13,12,37,0,4608,0,36864,4608,88202656
+b5_c202_a8,test,5000,70.7,11.28,698,134,1133,4607,1,0,18436,2305,88202656
+b6_c202_a8,test,5000,76.4,5.58,398,119,699,4607,1,0,18436,2305,88202656
+b5_b6_c202_a8,test,5000,77.28,4.7,366,131,699,4606,2,0,18440,2305,88202656
+anchor4_c202_a8,test,5000,77.8,4.18,333,124,646,4604,4,0,18448,2306,88202656
+anchor_plus_b5_c202_a8,test,5000,78.48,3.5,311,136,646,4603,5,0,18452,2307,88202656

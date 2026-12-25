@@ -1,0 +1,78 @@
+{
+  "model": "vit_tiny_patch16_224.augreg_in21k_ft_in1k",
+  "ranges": "results\\augreg_all_cls_channels_by_block\\calibration_ranges.csv",
+  "split": "rank",
+  "offset": 0,
+  "n": 500,
+  "bits": 4,
+  "policies": {
+    "fp32": {
+      "mode": "fp32",
+      "blocks": {}
+    },
+    "all_cls4": {
+      "mode": "all4",
+      "blocks": {}
+    },
+    "restore_b7to10_c41": {
+      "mode": "all4",
+      "blocks": {
+        "7": [
+          41
+        ],
+        "8": [
+          41
+        ],
+        "9": [
+          41
+        ],
+        "10": [
+          41
+        ]
+      }
+    },
+    "all_cls8": {
+      "mode": "all8",
+      "blocks": {}
+    },
+    "a8_b7to10_c41": {
+      "mode": "mixed8",
+      "blocks": {
+        "7": [
+          41
+        ],
+        "8": [
+          41
+        ],
+        "9": [
+          41
+        ],
+        "10": [
+          41
+        ]
+      }
+    },
+    "a8_b7to10_all": {
+      "mode": "mixed8",
+      "blocks": {
+        "7": "all",
+        "8": "all",
+        "9": "all",
+        "10": "all"
+      }
+    },
+    "a8_b0to3_all": {
+      "mode": "mixed8",
+      "blocks": {
+        "0": "all",
+        "1": "all",
+        "2": "all",
+        "3": "all"
+      }
+    }
+  },
+  "weights_and_patch_tokens": "FP32",
+  "runtime": "fake quantization, tensors FP32",
+  "storage": "ideal packed CLS block-output bit volume per image; excludes quantizer metadata and patch activations",
+  "elapsed_seconds": 33.1435266
+}

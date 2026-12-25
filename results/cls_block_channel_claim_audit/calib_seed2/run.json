@@ -1,0 +1,17 @@
+{
+  "model": "vit_tiny_patch16_224.augreg_in21k_ft_in1k",
+  "blocks": [
+    7
+  ],
+  "screen_n": 1,
+  "ranges": "results\\cls_block_channel_claim_audit\\calib_seed2\\calibration_ranges.csv",
+  "screen_channels": [
+    41
+  ],
+  "test_n": 0,
+  "calibration_seed": 2,
+  "bits": 4,
+  "top_per_block": 1,
+  "anchor_channel": 41,
+  "intervention": "one CLS channel per block, shared-range A4, other values FP32"
+}

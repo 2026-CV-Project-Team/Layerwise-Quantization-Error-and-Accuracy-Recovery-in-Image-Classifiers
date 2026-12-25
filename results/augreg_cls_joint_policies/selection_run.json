@@ -1,0 +1,24 @@
+{
+  "rank_source": "results\\augreg_cls_restore_grid_rank500_candidates\\summary.csv",
+  "isolated_rank_source": "results\\augreg_all_cls_channels_by_block\\rank_summary.csv",
+  "random_seed": 2026,
+  "candidate_channels": [
+    6,
+    10,
+    20,
+    21,
+    34,
+    39,
+    41,
+    52,
+    53,
+    72,
+    77,
+    86,
+    92,
+    113,
+    115,
+    166
+  ],
+  "selection_rule": "single-position A8 gain on rank; top global/per block, error and random controls"
+}

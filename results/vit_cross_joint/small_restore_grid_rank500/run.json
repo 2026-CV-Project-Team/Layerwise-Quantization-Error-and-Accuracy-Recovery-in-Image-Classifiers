@@ -1,0 +1,30 @@
+{
+  "model": "vit_small_patch16_224.augreg_in21k_ft_in1k",
+  "split": "rank",
+  "images": 500,
+  "bits_background": 4,
+  "bits_restored": 8,
+  "positions": 192,
+  "candidate_channels": [
+    202,
+    352,
+    302,
+    7,
+    235,
+    155,
+    108,
+    272,
+    101,
+    342,
+    270,
+    41,
+    10,
+    324,
+    245,
+    68
+  ],
+  "range_source": "results\\vit_cross_joint\\small_calibration\\calibration_ranges.csv",
+  "weights_and_patch_tokens": "FP32",
+  "intervention": "one CLS channel at one block output changed from A4 to A8",
+  "elapsed_seconds": 1588.5573954000001
+}

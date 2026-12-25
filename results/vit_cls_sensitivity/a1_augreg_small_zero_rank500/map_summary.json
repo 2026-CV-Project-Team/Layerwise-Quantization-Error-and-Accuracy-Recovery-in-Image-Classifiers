@@ -1,0 +1,11 @@
+{
+  "locations": 4608,
+  "images": 500,
+  "max_drop_pp": 49.8,
+  "median_drop_pp": 0.0,
+  "exact_zero_pct": 54.904513888888886,
+  "abs_drop_le_0_2_pct": 91.42795138888889,
+  "correlations": {
+    "zero_vs_calibration_abs_spearman": -0.22822534016941262
+  }
+}

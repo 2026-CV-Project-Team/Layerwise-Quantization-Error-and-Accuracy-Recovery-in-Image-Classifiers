@@ -1,0 +1,21 @@
+{
+  "checkpoint": "results\\augreg_c41_cross_dataset\\cifar100\\best.pt",
+  "training_dataset": "cifar100",
+  "training_seed": 20261216,
+  "training_epoch": 1,
+  "training_validation_top1_pct": 83.837890625,
+  "calibration_images": 2048,
+  "test_images": 10000,
+  "channel": 41,
+  "blocks": [
+    6,
+    7,
+    8,
+    9,
+    10,
+    11
+  ],
+  "other_values": "FP32",
+  "quantization": "one CLS channel, shared-range or CLS-only min-max A4 fake quantization",
+  "seconds": 56.994871377944946
+}

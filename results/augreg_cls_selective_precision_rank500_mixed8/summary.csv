@@ -1,0 +1,8 @@
+policy,split,images,top1_pct,drop_from_fp32_pp,correct_to_wrong,wrong_to_correct,prediction_changed,cls_a4_positions,cls_a8_positions,cls_fp32_positions,cls_packed_bits_per_image,cls_packed_bytes_per_image,model_weight_bytes_fp32
+fp32,rank,500,78.8,0.0,0,0,0,0,0,2304,73728,9216,22869664
+all_cls4,rank,500,13.2,65.6,332,4,430,2304,0,0,9216,1152,22869664
+restore_b7to10_c41,rank,500,62.8,16.0,100,20,168,2300,0,4,9328,1166,22869664
+all_cls8,rank,500,78.4,0.4,6,4,15,0,2304,0,18432,2304,22869664
+a8_b7to10_c41,rank,500,64.8,14.0,88,18,160,2300,4,0,9232,1154,22869664
+a8_b7to10_all,rank,500,75.0,3.8,27,8,64,1536,768,0,12288,1536,22869664
+a8_b0to3_all,rank,500,12.4,66.4,338,6,432,1536,768,0,12288,1536,22869664

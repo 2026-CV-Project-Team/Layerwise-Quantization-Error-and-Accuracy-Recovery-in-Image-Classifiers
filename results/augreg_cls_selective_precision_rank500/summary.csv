@@ -1,0 +1,9 @@
+policy,split,images,top1_pct,drop_from_fp32_pp,correct_to_wrong,wrong_to_correct,prediction_changed,cls_a4_positions,cls_fp32_positions,cls_packed_bits_per_image,cls_packed_bytes_per_image,model_weight_bytes_fp32
+fp32,rank,500,78.8,0.0,0,0,0,0,2304,73728,9216,22869664
+all_cls4,rank,500,13.2,65.6,332,4,430,2304,0,9216,1152,22869664
+quantize_b7_c41_only,rank,500,29.0,49.8,257,8,343,1,2303,73700,9213,22869664
+restore_b7_c41,rank,500,18.0,60.8,310,6,408,2303,1,9244,1156,22869664
+restore_b7to10_c41,rank,500,62.8,16.0,100,20,168,2300,4,9328,1166,22869664
+restore_b0to3_c41,rank,500,12.2,66.6,337,4,437,2300,4,9328,1166,22869664
+restore_b7to10_c34,rank,500,10.2,68.6,346,3,444,2300,4,9328,1166,22869664
+restore_b7_all_channels,rank,500,25.0,53.8,274,5,369,2112,192,14592,1824,22869664

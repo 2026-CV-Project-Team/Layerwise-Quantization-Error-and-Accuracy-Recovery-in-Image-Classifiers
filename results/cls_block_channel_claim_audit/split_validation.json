@@ -1,0 +1,9 @@
+{
+  "images": 5000,
+  "classes": 1000,
+  "per_class_min": 5,
+  "per_class_max": 5,
+  "overlap_rank": 0,
+  "overlap_test": 0,
+  "manifest_sha256": "972b9cae66ab290c4e256990eeaeee455b1a5ccc33277320e20130cbc5e9cd9b"
+}

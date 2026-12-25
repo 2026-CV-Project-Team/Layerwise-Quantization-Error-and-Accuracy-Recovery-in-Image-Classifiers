@@ -1,0 +1,24 @@
+{
+  "model": "deit_small_patch16_224",
+  "split": "rank",
+  "images": 500,
+  "bits_background": 4,
+  "bits_restored": 8,
+  "positions": 120,
+  "candidate_channels": [
+    256,
+    331,
+    312,
+    337,
+    365,
+    2,
+    41,
+    202,
+    10,
+    68
+  ],
+  "range_source": "results\\vit_cross_joint\\deit_small_calibration\\calibration_ranges.csv",
+  "weights_and_patch_tokens": "FP32",
+  "intervention": "one CLS channel at one block output changed from A4 to A8",
+  "elapsed_seconds": 1558.7140037
+}

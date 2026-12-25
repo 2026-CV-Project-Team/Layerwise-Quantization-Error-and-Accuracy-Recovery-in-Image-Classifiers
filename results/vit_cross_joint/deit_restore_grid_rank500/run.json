@@ -1,0 +1,30 @@
+{
+  "model": "deit_tiny_patch16_224",
+  "split": "rank",
+  "images": 500,
+  "bits_background": 4,
+  "bits_restored": 8,
+  "positions": 192,
+  "candidate_channels": [
+    6,
+    66,
+    9,
+    14,
+    15,
+    96,
+    41,
+    54,
+    21,
+    70,
+    146,
+    161,
+    123,
+    80,
+    65,
+    129
+  ],
+  "range_source": "results\\deit_tiny_all_cls_channels_by_block\\calibration_ranges.csv",
+  "weights_and_patch_tokens": "FP32",
+  "intervention": "one CLS channel at one block output changed from A4 to A8",
+  "elapsed_seconds": 366.3000422
+}

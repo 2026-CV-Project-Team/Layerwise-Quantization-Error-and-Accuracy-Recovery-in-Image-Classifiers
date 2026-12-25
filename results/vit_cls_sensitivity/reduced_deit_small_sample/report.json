@@ -1,0 +1,8 @@
+{
+  "positions": 1200,
+  "images": 500,
+  "max_drop_pp": 54.800000000000004,
+  "median_drop_pp": 0.0,
+  "exact_zero_pct": 44.5,
+  "scope": "100 random channels per block; not a full DeiT-Small map"
+}

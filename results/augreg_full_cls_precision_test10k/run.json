@@ -1,0 +1,62 @@
+{
+  "model": "vit_tiny_patch16_224.augreg_in21k_ft_in1k",
+  "calib_seed": 0,
+  "calib_images": 2048,
+  "split": "test",
+  "offset": 0,
+  "n": 10000,
+  "conditions": {
+    "w4a4_shared": {},
+    "a8_b7to10_c41": {
+      "7": [
+        41
+      ],
+      "8": [
+        41
+      ],
+      "9": [
+        41
+      ],
+      "10": [
+        41
+      ]
+    },
+    "a8_b7to10_all": {
+      "7": "all",
+      "8": "all",
+      "9": "all",
+      "10": "all"
+    },
+    "a8_b6to11_all": {
+      "6": "all",
+      "7": "all",
+      "8": "all",
+      "9": "all",
+      "10": "all",
+      "11": "all"
+    },
+    "a8_b0to3_all": {
+      "0": "all",
+      "1": "all",
+      "2": "all",
+      "3": "all"
+    },
+    "a8_all_cls": {
+      "0": "all",
+      "1": "all",
+      "2": "all",
+      "3": "all",
+      "4": "all",
+      "5": "all",
+      "6": "all",
+      "7": "all",
+      "8": "all",
+      "9": "all",
+      "10": "all",
+      "11": "all"
+    }
+  },
+  "intervention": "full W4A4; selected CLS block-output values replaced with A8 from pre-A4 output using per-tensor A8 range",
+  "storage": "ideal packed model and unit-output estimates; runtime remains FP32 fake quantization",
+  "elapsed_seconds_after_calibration": 580.8255187
+}

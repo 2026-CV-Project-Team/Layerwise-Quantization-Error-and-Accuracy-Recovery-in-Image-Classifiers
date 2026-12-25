@@ -1,0 +1,17 @@
+calibration_seed,policy,images,top1_pct,cls_packed_bytes_per_image
+0,all_cls4,5000,12.94,1152
+0,a8_b7to10_c41,5000,60.64,1154
+0,sameblocks_c34,5000,13.04,1154
+0,sameblocks_c39,5000,12.06,1154
+0,sameblocks_c52,5000,12.76,1154
+0,shift_c41_b6to9,5000,55.74,1154
+0,late_c41_b8to11,5000,16.38,1154
+0,early_c41_b0to3,5000,12.12,1154
+1,all_cls4,5000,12.48,1152
+1,a8_b7to10_c41,5000,60.32,1154
+1,sameblocks_c34,5000,12.28,1154
+1,sameblocks_c39,5000,12.28,1154
+1,sameblocks_c52,5000,12.72,1154
+1,shift_c41_b6to9,5000,55.2,1154
+1,late_c41_b8to11,5000,16.58,1154
+1,early_c41_b0to3,5000,13.06,1154

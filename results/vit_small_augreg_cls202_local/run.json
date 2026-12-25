@@ -1,0 +1,10 @@
+{
+  "model": "vit_small_patch16_224.augreg_in21k_ft_in1k",
+  "block": 6,
+  "channel": 202,
+  "offset": 0,
+  "n": 10000,
+  "calibration_source": "results\\augreg_mechanism\\summary\\small_checkpoint_outlier.json",
+  "calibration_seed": 0,
+  "elapsed_seconds": 747.1867434999999
+}

@@ -1,0 +1,75 @@
+{
+  "model": "deit_tiny_patch16_224",
+  "calib_seed": 0,
+  "calib_images": 2048,
+  "range_mode": "channel_shared",
+  "split": "test",
+  "offset": 0,
+  "n": 10000,
+  "conditions": {
+    "w4a4_shared": {},
+    "a8_all_cls": {
+      "0": "all",
+      "1": "all",
+      "2": "all",
+      "3": "all",
+      "4": "all",
+      "5": "all",
+      "6": "all",
+      "7": "all",
+      "8": "all",
+      "9": "all",
+      "10": "all",
+      "11": "all"
+    },
+    "cross_top4": {
+      "3": [
+        21,
+        54
+      ],
+      "5": [
+        9
+      ],
+      "7": [
+        161
+      ]
+    },
+    "cross_anchor": {
+      "1": [
+        21
+      ],
+      "3": [
+        21
+      ],
+      "5": [
+        21
+      ],
+      "9": [
+        21
+      ]
+    },
+    "cross_early4_all": {
+      "0": "all",
+      "1": "all",
+      "2": "all",
+      "3": "all"
+    },
+    "cross_late4_all": {
+      "8": "all",
+      "9": "all",
+      "10": "all",
+      "11": "all"
+    },
+    "cross_late6_all": {
+      "6": "all",
+      "7": "all",
+      "8": "all",
+      "9": "all",
+      "10": "all",
+      "11": "all"
+    }
+  },
+  "intervention": "full W4A4; selected CLS block-output values replaced with A8 from pre-A4 output using per-tensor A8 range",
+  "storage": "ideal packed model and unit-output estimates; runtime remains FP32 fake quantization",
+  "elapsed_seconds_after_calibration": 1364.1267336
+}

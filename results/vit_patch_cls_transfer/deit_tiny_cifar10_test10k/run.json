@@ -1,0 +1,19 @@
+{
+  "checkpoint": "results\\vit_patch_cls_transfer\\deit_tiny_cifar10_train\\best.pt",
+  "dataset": "cifar10",
+  "n": 10000,
+  "patch_bits": [
+    6
+  ],
+  "policies": [
+    "a4",
+    "selected41_a8",
+    "control34_a8",
+    "late6_all_a8",
+    "early6_all_a8",
+    "a8"
+  ],
+  "calibration_images": 2048,
+  "quantization": "patch token and CLS block outputs, shared per-channel range; weights/patch embedding FP32",
+  "elapsed_seconds_after_calibration": 207.1157678999998
+}

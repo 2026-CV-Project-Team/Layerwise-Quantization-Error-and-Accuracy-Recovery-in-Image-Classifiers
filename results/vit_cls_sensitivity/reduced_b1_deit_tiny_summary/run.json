@@ -1,0 +1,6 @@
+{
+  "policies": 16,
+  "selection": "top k by forced-zero rank500 map",
+  "perturbation": "shared-range A4",
+  "additive_reference": "single-location shared A4 rank500; differs from test set"
+}

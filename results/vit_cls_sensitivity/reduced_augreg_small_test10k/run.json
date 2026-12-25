@@ -1,0 +1,18 @@
+{
+  "model": "vit_small_patch16_224.augreg_in21k_ft_in1k",
+  "cifar_checkpoint": null,
+  "mode": "zero",
+  "noise_seed": 0,
+  "ranges": "results\\augreg_all_cls_channels_by_block\\calibration_ranges.csv",
+  "split": "test",
+  "offset": 0,
+  "n": 10000,
+  "batch": 16,
+  "group": 8,
+  "selected_csv": "results\\vit_cls_sensitivity\\reduced_candidates_augreg_small\\test_positions.csv",
+  "calibration_images": 2048,
+  "intervention": "one CLS scalar after one residual block; all other values FP32",
+  "baseline_top1_pct": 81.8,
+  "prediction_tensor": "predictions.npy has shape [block, channel, image] in split order; only evaluated_locations.csv entries are valid",
+  "elapsed_seconds_this_process": 1845.5387797000003
+}

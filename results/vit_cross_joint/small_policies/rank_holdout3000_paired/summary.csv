@@ -1,0 +1,7 @@
+policy,split,images,top1_pct,drop_from_fp32_pp,correct_to_wrong,wrong_to_correct,prediction_changed,cls_a4_positions,cls_a8_positions,cls_fp32_positions,cls_packed_bits_per_image,cls_packed_bytes_per_image,model_weight_bytes_fp32
+fp32,rank,3000,83.16666666666667,0.0,0,0,0,0,0,4608,147456,18432,88202656
+all_cls4,rank,3000,77.7,5.466666666666667,240,76,441,4608,0,0,18432,2304,88202656
+cross_anchor,rank,3000,79.23333333333333,3.933333333333333,183,65,373,4604,4,0,18448,2306,88202656
+cross_c41_same_blocks,rank,3000,77.8,5.366666666666666,232,71,435,4604,4,0,18448,2306,88202656
+cross_random_same_blocks,rank,3000,77.36666666666666,5.8,242,68,433,4604,4,0,18448,2306,88202656
+cross_c41_b7to10,rank,3000,78.1,5.066666666666666,232,80,443,4604,4,0,18448,2306,88202656

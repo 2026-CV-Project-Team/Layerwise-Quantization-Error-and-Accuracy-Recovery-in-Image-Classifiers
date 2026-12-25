@@ -1,0 +1,15 @@
+{
+  "model": "vit_tiny_patch16_224.augreg_in21k_ft_in1k",
+  "ranges": "results\\augreg_all_cls_channels_by_block\\calibration_ranges.csv",
+  "split": "test",
+  "offset": 0,
+  "n": 10000,
+  "correct": {
+    "fp32": 7519,
+    "patch6_cls_fp32": 7483,
+    "patch6_cls_a4": 7378
+  },
+  "range_definition": "A4 representable endpoints from cls_min/max, with zero included",
+  "count_point": "pre-quantization CLS block output for each policy",
+  "patch_range": "unchanged shared_min/max for A6 in both quantized modes"
+}

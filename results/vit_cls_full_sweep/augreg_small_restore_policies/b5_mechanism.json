@@ -1,0 +1,1 @@
+{"b5_c202_a8":{"mode":"mixed8","positions":[[5,202]]},"b5_c202_fp32":{"mode":"all4","positions":[[5,202]]},"b5_b6_c202_a8":{"mode":"mixed8","positions":[[5,202],[6,202]]},"anchor4_c202_a8":{"mode":"mixed8","positions":[[6,202],[8,202],[9,202],[10,202]]},"anchor_plus_b5_c202_a8":{"mode":"mixed8","positions":[[5,202],[6,202],[8,202],[9,202],[10,202]]}}
